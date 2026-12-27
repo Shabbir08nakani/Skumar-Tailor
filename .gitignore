@@ -1,0 +1,78 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.suo
+*.swp
+*.swo
+*~
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Laravel backend
+backend/vendor/
+backend/bootstrap/cache/*
+!backend/bootstrap/cache/.gitignore
+backend/storage/*.key
+backend/storage/app/private/*
+backend/storage/app/public/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+!backend/storage/app/private/.gitignore
+!backend/storage/app/public/.gitignore
+!backend/storage/framework/cache/.gitignore
+!backend/storage/framework/sessions/.gitignore
+!backend/storage/framework/testing/.gitignore
+!backend/storage/framework/views/.gitignore
+backend/public/storage
+backend/public/hot
+backend/public/build/
+backend/.phpunit.result.cache
+backend/phpunit.xml
+backend/.phpunit.cache/
+backend/coverage/
+
+# Node and frontend build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+.cache/
+.parcel-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+
+# PHP tools
+.php_cs.cache
+.php-cs-fixer.cache
+.phpunit.cache/
+
+# Logs and databases
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+*.db-journal
+
+# Uploads and local artifacts
+uploads/
+tmp/
+temp/
