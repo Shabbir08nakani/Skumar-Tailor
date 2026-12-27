@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (app()->environment('local') && isset($_ENV['PHPRC'])) {
+            if (! in_array('PHPRC', ServeCommand::$passthroughVariables, true)) {
+                ServeCommand::$passthroughVariables[] = 'PHPRC';
+            }
+        }
     }
 }
