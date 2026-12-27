@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.23.0",
     "pinia": "^4.1.0",
     "primevue": "^5.0.6",
     "tailwindcss": "^4.3.5",
