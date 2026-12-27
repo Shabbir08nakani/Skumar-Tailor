@@ -4,7 +4,8 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Planning only. No application code is authorized.
+- **Implementation status:** Phases 0, 1, and 2 completed; Phase 3 and later phases have not started.
+- **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
 ## 1. Overall Dependency Map
@@ -216,15 +217,15 @@ Establish a verified Laravel 12 and Vue 3 workspace and confirm package compatib
 
 ## Completion Checklist
 
-- [ ] Toolchain versions recorded.
-- [ ] Laravel application created.
-- [ ] Vue application created.
-- [ ] Sanctum configured.
-- [ ] Test runner works.
-- [ ] Frontend build works.
-- [ ] CSRF/session infrastructure smoke test passes.
-- [ ] Login/logout/admin implementation remains deferred to Phase 1.
-- [ ] No business module source was added.
+- [x] Toolchain versions recorded.
+- [x] Laravel application created.
+- [x] Vue application created.
+- [x] Sanctum configured.
+- [x] Test runner works.
+- [x] Frontend build works.
+- [x] CSRF/session infrastructure smoke test passes.
+- [x] Login/logout/admin implementation completed in Phase 1.
+- [x] No business module source was added.
 
 ---
 
@@ -346,11 +347,11 @@ Create the protected admin shell and the minimum Super Admin/Staff authorization
 
 ## Completion Checklist
 
-- [ ] Authentication tests pass.
-- [ ] RBAC tests pass.
-- [ ] Admin CRUD UI works.
-- [ ] Deactivation works.
-- [ ] Protected routes work.
+- [x] Authentication tests pass.
+- [x] RBAC tests pass.
+- [x] Admin CRUD UI works.
+- [x] Deactivation works.
+- [x] Protected routes work.
 
 ---
 
@@ -388,6 +389,8 @@ Create the dashboard shell and database-backed metric services.
 - Define low-stock threshold query.
 - Use query scopes or read services.
 - Defer unavailable inventory metrics until inventory migration is complete.
+- Return explicit availability and reason metadata when a dependent module/table/field does not yet exist.
+- Withhold order count and Jodi totals when order status rules make cancelled-order treatment ambiguous.
 
 ## Frontend Tasks
 
@@ -442,10 +445,10 @@ Create the dashboard shell and database-backed metric services.
 
 ## Completion Checklist
 
-- [ ] Dashboard shell complete.
-- [ ] Summary endpoint tested.
-- [ ] Metric definitions approved.
-- [ ] Low-stock integration ready.
+- [x] Dashboard shell complete.
+- [x] Summary endpoint tested.
+- [x] Available metric definitions and unresolved order-status handling are explicit.
+- [x] Low-stock integration endpoint and threshold behavior tested; it becomes data-backed when inventory exists.
 
 ---
 
