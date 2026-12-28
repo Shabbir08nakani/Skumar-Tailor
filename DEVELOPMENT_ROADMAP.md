@@ -1147,11 +1147,15 @@ The security review was done by the development side, with automated checks of e
 
 ## To do after all phases
 
+- [x] PDF invoice for each order, with shop details from Settings.
+- [ ] Send the invoice by SMS: choose a provider, complete DLT registration, and add an expiring link the customer can open without signing in.
+
 Start only after Phase 8, with separate approval.
 
 ### Theme
 
 - [x] Minimalist base theme, with colours, font and corner sizes in `frontend/src/assets/main.css`.
+- [x] Add a logo, colour themes and a redesigned layout. Theme values are in `frontend/src/assets/main.css`, logo files in `frontend/public/brand/`.
 - [ ] Adjust colours, font, logo and layout to the shop's requirements.
 - [ ] Decide whether to remove the unused PrimeVue packages. The app no longer loads them.
 

@@ -30,23 +30,31 @@ class CustomerService
         return $customer;
     }
 
+    /** A number belongs to one customer, whether it is their main or alternate mobile. */
     private function rejectDuplicate(Customer $customer): void
     {
-        $existing = Customer::query()
-            ->where('mobile_number', $customer->mobile_number)
-            ->when($customer->id, fn ($query, $id) => $query->whereKeyNot($id))
-            ->first();
+        // Only numbers being changed, so an older record that shares one can still be edited.
+        foreach (['mobile_number', 'alternate_mobile_number'] as $field) {
+            if (! $customer->isDirty($field) || blank($customer->$field)) {
+                continue;
+            }
 
-        if (! $existing) {
-            return;
+            $existing = Customer::query()
+                ->usingNumber($customer->$field)
+                ->when($customer->id, fn ($query, $id) => $query->whereKeyNot($id))
+                ->first();
+
+            if (! $existing) {
+                continue;
+            }
+
+            $message = 'A customer with this mobile number already exists.';
+
+            throw new HttpResponseException(response()->json([
+                'message' => $message,
+                'errors' => [$field => [$message]],
+                'existing_customer' => ['id' => $existing->id, 'name' => $existing->name, 'is_active' => $existing->is_active],
+            ], 409));
         }
-
-        $message = 'A customer with this mobile number already exists.';
-
-        throw new HttpResponseException(response()->json([
-            'message' => $message,
-            'errors' => ['mobile_number' => [$message]],
-            'existing_customer' => ['id' => $existing->id, 'name' => $existing->name, 'is_active' => $existing->is_active],
-        ], 409));
     }
 }

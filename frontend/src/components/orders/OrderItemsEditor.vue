@@ -79,7 +79,7 @@ function add(): void {
             class="input"
             list="garments"
             maxlength="40"
-            placeholder="Shirt, trouser..."
+            placeholder="Shirt, pant..."
             required
             @change="pickLatest(item)"
           />

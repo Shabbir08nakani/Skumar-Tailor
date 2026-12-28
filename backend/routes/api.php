@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\GroupCustomerController;
 use App\Http\Controllers\Api\V1\InventoryCategoryController;
 use App\Http\Controllers\Api\V1\InventoryItemController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\MeasurementController;
 use App\Http\Controllers\Api\V1\MeasurementFieldController;
 use App\Http\Controllers\Api\V1\OrderClothController;
@@ -57,6 +58,7 @@ Route::prefix('v1')->group(function () {
             ->parameters(['measurement-fields' => 'field']);
 
         Route::apiResource('orders', OrderController::class)->except(['destroy']);
+        Route::get('/orders/{order}/invoice', InvoiceController::class);
         Route::post('/orders/{order}/complete', [OrderController::class, 'complete']);
         Route::post('/orders/{order}/deliver', [OrderController::class, 'deliver']);
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);

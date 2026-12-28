@@ -35,7 +35,7 @@ class CustomerController extends Controller
         Gate::authorize('viewAny', Customer::class);
 
         $mobile = MobileNumber::normalize($request->validate(['mobile' => ['required', 'string', 'max:20']])['mobile']);
-        $customer = Customer::where('mobile_number', $mobile)->first();
+        $customer = $mobile ? Customer::query()->usingNumber($mobile)->first() : null;
 
         return response()->json(['data' => $customer ? new CustomerResource($customer) : null]);
     }

@@ -13,6 +13,7 @@ class MeasurementResource extends JsonResource
         return [
             'id' => $this->id,
             'measured_on' => $this->measured_on->toDateString(),
+            'title' => $this->title,
             'notes' => $this->notes,
             'is_used' => $this->used_at !== null,
             'updated_at' => $this->updated_at,

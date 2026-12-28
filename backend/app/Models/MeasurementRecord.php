@@ -13,7 +13,7 @@ class MeasurementRecord extends Model
 {
     use HasListQuery, TracksEditor;
 
-    protected $fillable = ['measured_on', 'notes'];
+    protected $fillable = ['title', 'measured_on', 'notes'];
 
     protected function casts(): array
     {
@@ -80,6 +80,7 @@ class MeasurementRecord extends Model
             ->all();
 
         return [
+            'title' => $this->title,
             'measured_on' => $this->measured_on->toDateString(),
             'notes' => $this->notes,
             'values' => $values,

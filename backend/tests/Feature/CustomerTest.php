@@ -54,6 +54,24 @@ class CustomerTest extends TestCase
         $this->patchJson("/api/v1/customers/{$second->id}", ['mobile_number' => '9876543210'])->assertConflict();
     }
 
+    public function test_a_number_cannot_be_shared_as_main_or_alternate(): void
+    {
+        $this->actingAsRole('Staff');
+        $owner = Customer::factory()->create(['mobile_number' => '9000000011', 'alternate_mobile_number' => '9000000012']);
+        $new = ['name' => 'Second', 'address' => 'Road'];
+
+        foreach (['9000000011', '+91 90000 00012'] as $number) {
+            $this->postJson('/api/v1/customers', [...$new, 'mobile_number' => $number])
+                ->assertStatus(409)->assertJsonPath('existing_customer.id', $owner->id);
+            $this->postJson('/api/v1/customers', [...$new, 'mobile_number' => '9000000013', 'alternate_mobile_number' => $number])
+                ->assertStatus(409)->assertJsonValidationErrors('alternate_mobile_number');
+        }
+
+        $this->getJson('/api/v1/customers/lookup?mobile=9000000012')->assertJsonPath('data.id', $owner->id);
+        $this->patchJson("/api/v1/customers/{$owner->id}", ['mobile_number' => '9000000011', 'name' => 'Renamed'])->assertOk();
+        $this->assertSame(1, Customer::count());
+    }
+
     public function test_lookup_and_search(): void
     {
         $this->actingAsRole('Staff');

@@ -16,7 +16,7 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-panel border border-line bg-surface">
+  <div class="overflow-x-auto rounded-panel border border-line bg-surface shadow-xs">
     <table class="w-full text-left text-sm">
       <thead class="border-b border-line bg-canvas">
         <tr>
@@ -24,7 +24,7 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
             v-for="column in columns"
             :key="column.key"
             scope="col"
-            class="p-3 font-medium text-ink"
+            class="p-3 text-xs font-medium tracking-wide text-muted uppercase"
             :aria-sort="
               sort === column.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined
             "
@@ -32,7 +32,7 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
             <button
               v-if="column.sortable"
               type="button"
-              class="font-medium"
+              class="cursor-pointer font-medium uppercase hover:text-ink"
               @click="$emit('sort', column.key)"
             >
               {{ column.label }}
@@ -55,7 +55,11 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
           <td :colspan="columns.length" class="p-6 text-center text-muted">{{ emptyText }}</td>
         </tr>
         <template v-else>
-          <tr v-for="row in rows" :key="row.id" class="border-b border-line last:border-0">
+          <tr
+            v-for="row in rows"
+            :key="row.id"
+            class="border-b border-line last:border-0 hover:bg-accent-soft/50"
+          >
             <td v-for="column in columns" :key="column.key" class="p-3">
               <slot :name="column.key" :row="row">{{ value(row, column.key) }}</slot>
             </td>

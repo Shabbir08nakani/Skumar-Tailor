@@ -8,6 +8,7 @@ import { today } from '@/utils/format'
 export function useMeasurementForm() {
   const fields = ref<MeasurementField[]>([])
   const form = useForm(() => ({
+    title: '',
     measured_on: today(),
     notes: '',
     values: {} as Record<string, string>,
@@ -20,6 +21,7 @@ export function useMeasurementForm() {
 
   function fill(record: Measurement): void {
     form.reset({
+      title: record.title ?? '',
       measured_on: record.measured_on,
       notes: record.notes ?? '',
       values: { ...record.values },

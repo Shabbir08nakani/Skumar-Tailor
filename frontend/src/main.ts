@@ -6,8 +6,11 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { usePasswordPrompt } from './composables/usePasswordPrompt'
+import { initTheme } from './composables/useTheme'
 import { api } from './services/api'
 import { useAuthStore } from './stores/auth'
+
+initTheme()
 
 const app = createApp(App)
 

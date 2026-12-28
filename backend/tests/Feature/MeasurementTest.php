@@ -71,7 +71,7 @@ class MeasurementTest extends TestCase
 
         MeasurementField::where('code', 'shirt_neck')->update(['is_required' => true]);
         $this->postJson($url, $this->payload([$chest => '40']))->assertJsonValidationErrors('values.'.$this->field('shirt_neck'));
-        $this->postJson($url, $this->payload([$this->field('trouser_waist') => '32']))->assertCreated();
+        $this->postJson($url, $this->payload([$this->field('pant_waist') => '32']))->assertCreated();
     }
 
     public function test_every_change_keeps_the_previous_version(): void
@@ -126,12 +126,12 @@ class MeasurementTest extends TestCase
     {
         $this->actingAsRole('Staff');
         $this->record();
-        $new = ['category' => 'Shirt', 'label' => 'Bicep', 'data_type' => 'decimal', 'unit' => 'inch'];
-        $this->getJson('/api/v1/measurement-fields')->assertOk()->assertJsonCount(15, 'data');
+        $new = ['category' => 'Shirt', 'label' => 'Yoke', 'data_type' => 'decimal', 'unit' => 'inch'];
+        $this->getJson('/api/v1/measurement-fields')->assertOk()->assertJsonCount(37, 'data');
         $this->postJson('/api/v1/measurement-fields', $new)->assertForbidden();
 
         $this->actingAsRole('Super Admin');
-        $this->postJson('/api/v1/measurement-fields', $new)->assertCreated()->assertJsonPath('data.code', 'shirt_bicep');
+        $this->postJson('/api/v1/measurement-fields', $new)->assertCreated()->assertJsonPath('data.code', 'shirt_yoke');
         $this->postJson('/api/v1/measurement-fields', $new)->assertJsonValidationErrors('code');
 
         $chest = $this->field('shirt_chest');

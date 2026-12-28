@@ -736,7 +736,7 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 ### Mobile numbers (answers question 2)
 
 - **Confirmed:** Indian mobile numbers of 10 digits.
-- **Proposed:** remove spaces, dashes, a `+91` prefix or a leading `0` before saving; require the first digit to be 6 to 9; apply the same rule to the alternate number.
+- **Proposed:** remove spaces, dashes, a `+91` prefix or a leading `0` before saving; require the first digit to be 6 to 9; apply the same rule to the alternate number. A number belongs to one customer only, whether main or alternate (confirmed 2026-12-28).
 
 ### Measurements (question 3, provisional)
 
@@ -782,7 +782,7 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 ### Groups (answers question 1)
 
 - **Confirmed:** a customer may belong to more than one group.
-- **Proposed:** a group is deactivated, not deleted, and keeps its members. Its contact number follows the mobile rule above.
+- **Proposed:** a group is deactivated, not deleted, and keeps its members. Its contact number can be a mobile or a landline with STD code (confirmed 2026-12-28).
 
 ### Negative stock (answers question 16 in part)
 
@@ -810,6 +810,13 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 ### Settings
 
 - **Proposed** initial contents: the negative-stock setting, measurement field management, and role and permission management, for Super Admin only. Nothing else is decided.
+
+### Invoices (confirmed 2026-12-28)
+
+- One PDF invoice for each order, showing the order as it is now. Voided payments are left out.
+- SMS delivery of the invoice comes later.
+- **Proposed:** the invoice number follows the order number (ORD-000001 gives INV-000001). No tax is calculated.
+
 
 ## 15. Acceptance Criteria
 

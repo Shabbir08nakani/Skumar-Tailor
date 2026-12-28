@@ -19,6 +19,7 @@ const { query, rows, meta, loading, error, toggleSort } = useList<Measurement>(
 const columns = computed<Column[]>(() => [
   { key: 'measured_on', label: 'Measured on', sortable: true },
   ...(props.showCustomer ? [{ key: 'customer', label: 'Customer' }] : []),
+  { key: 'title', label: 'Name' },
   { key: 'is_used', label: 'Used in order' },
   { key: 'notes', label: 'Notes' },
 ])
@@ -54,6 +55,7 @@ const columns = computed<Column[]>(() => [
           row.customer?.name
         }}</RouterLink>
       </template>
+      <template #title="{ row }">{{ row.title || '-' }}</template>
       <template #is_used="{ row }">{{ row.is_used ? 'Yes' : 'No' }}</template>
       <template #notes="{ row }">{{ row.notes || '-' }}</template>
     </DataTable>

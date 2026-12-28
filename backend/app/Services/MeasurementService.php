@@ -23,7 +23,11 @@ class MeasurementService
         $values = $this->validValues($data['values'], collect());
 
         return DB::transaction(function () use ($customer, $data, $values): MeasurementRecord {
-            $record = new MeasurementRecord(['measured_on' => $data['measured_on'], 'notes' => $data['notes'] ?? null]);
+            $record = new MeasurementRecord([
+                'title' => $data['title'] ?? null,
+                'measured_on' => $data['measured_on'],
+                'notes' => $data['notes'] ?? null,
+            ]);
             $record->customer()->associate($customer)->save();
             $this->writeValues($record, $values);
 
@@ -49,7 +53,11 @@ class MeasurementService
             $before = $record->snapshot();
             $values = $this->validValues($data['values'], $record->values()->pluck('value', 'measurement_field_id'));
 
-            $record->fill(['measured_on' => $data['measured_on'], 'notes' => $data['notes'] ?? null]);
+            $record->fill([
+                'title' => $data['title'] ?? null,
+                'measured_on' => $data['measured_on'],
+                'notes' => $data['notes'] ?? null,
+            ]);
             $record->values()->delete();
             $this->writeValues($record, $values);
 

@@ -90,7 +90,7 @@ watch(() => route.fullPath, load, { immediate: true })
     <FormField
       label="Contact number (optional)"
       :error="errors.contact_number"
-      hint="10-digit Indian number"
+      hint="Mobile, or landline with STD code, such as 022-12345678"
     >
       <template #default="{ id: fieldId }">
         <input
@@ -98,8 +98,7 @@ watch(() => route.fullPath, load, { immediate: true })
           v-model="values.contact_number"
           class="input"
           type="tel"
-          inputmode="numeric"
-          maxlength="16"
+          maxlength="20"
         />
       </template>
     </FormField>

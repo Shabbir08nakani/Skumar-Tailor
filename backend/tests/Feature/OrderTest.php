@@ -27,7 +27,7 @@ class OrderTest extends TestCase
         $this->seed(MeasurementFieldSeeder::class);
         $this->customer = Customer::factory()->create();
         $this->actingAsRole('Super Admin');
-        $this->measurement = $this->measure($this->customer, ['shirt_chest' => '40', 'trouser_waist' => '32']);
+        $this->measurement = $this->measure($this->customer, ['shirt_chest' => '40', 'pant_waist' => '32']);
     }
 
     private function measure(Customer $customer, array $values): int
@@ -48,7 +48,7 @@ class OrderTest extends TestCase
         return [
             'customer_id' => $this->customer->id,
             'order_date' => '2026-01-15',
-            'items' => [$this->item('Shirt', 2, '450.50'), $this->item('trouser', 3, '600')],
+            'items' => [$this->item('Shirt', 2, '450.50'), $this->item('pant', 3, '600')],
             ...$extra,
         ];
     }
@@ -90,7 +90,7 @@ class OrderTest extends TestCase
                 ->assertJsonValidationErrors('items.0.measurement_record_id');
         }
 
-        $this->postJson('/api/v1/orders', $this->payload(['items' => [$this->item('trouser', 1, '1', ['measurement_record_id' => $shirtOnly])]]))
+        $this->postJson('/api/v1/orders', $this->payload(['items' => [$this->item('pant', 1, '1', ['measurement_record_id' => $shirtOnly])]]))
             ->assertJsonValidationErrors('items.0.measurement_record_id');
 
         // A garment with no measurement fields needs none.
@@ -103,7 +103,7 @@ class OrderTest extends TestCase
         $order = $this->order();
         $items = [
             $this->item('shirt', 2, '450.50', ['id' => $order['items'][0]['id']]),
-            $this->item('trouser', 3, '600', ['id' => $order['items'][1]['id']]),
+            $this->item('pant', 3, '600', ['id' => $order['items'][1]['id']]),
         ];
         $chest = MeasurementField::where('code', 'shirt_chest')->first();
 

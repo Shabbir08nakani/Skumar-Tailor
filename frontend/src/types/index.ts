@@ -43,6 +43,7 @@ export interface Group {
 }
 
 export interface MeasurementField {
+  suggestions: string[] | null
   id: number
   category: string
   code: string
@@ -70,6 +71,7 @@ export interface MeasurementVersion {
 }
 
 export interface Measurement {
+  title: string | null
   id: number
   measured_on: string
   notes: string | null

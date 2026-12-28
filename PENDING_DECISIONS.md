@@ -11,8 +11,8 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 | 1 | Should cloth noted on an order be deducted from stock automatically? | No. It is a record only; stock out is entered in Inventory | |
 | 2 | What is the final list of measurements and units? | Temporary shirt and trouser fields, in inches | |
 | 3 | What are the real stages of an order in the shop? Is there a trial fitting or ironing step? | received, completed, delivered. Detailed progress comes later | |
-| 4 | Do groups (companies) need landline numbers? | Only 10-digit mobile numbers are accepted | |
-| 5 | What should the theme, logo and colours be? | Minimalist off-white and green, no logo | |
+| 4 | Do groups (companies) need landline numbers? | Yes. A group takes a mobile or a landline with STD code. Customers need a mobile | Done, 2026-12-28 |
+| 5 | What should the theme, logo and colours be? | A new Skumar Tailors logo, with Emerald (default), Indigo, Maroon and Dark themes | To approve |
 
 ## Defaults to approve or change
 
@@ -35,7 +35,9 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 ## Not decided, and not built
 
 - Discounts and taxes.
-- Printed bills, PDF or Excel export, and reports.
+- Excel export and reports.
+- GST calculation. The invoice shows the GSTIN if entered, but no tax lines.
+- Sending the invoice to the customer by SMS. In India, business SMS needs DLT registration of the sender and message first.
 - Forgotten-password reset and two-step sign-in.
 - Permanent deletion of a customer who has no history.
 - An audit log screen.

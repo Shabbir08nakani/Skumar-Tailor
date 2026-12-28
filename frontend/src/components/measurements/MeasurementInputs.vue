@@ -10,9 +10,12 @@ const props = defineProps<{
   errors: Record<string, string>
   readonly?: boolean
 }>()
-const form = defineModel<{ measured_on: string; notes: string; values: Record<string, string> }>({
-  required: true,
-})
+const form = defineModel<{
+  title: string
+  measured_on: string
+  notes: string
+  values: Record<string, string>
+}>({ required: true })
 
 const groups = computed(() => {
   const groups: Record<string, MeasurementField[]> = {}
@@ -31,18 +34,29 @@ const label = (field: MeasurementField) =>
 
 <template>
   <fieldset :disabled="readonly" class="space-y-6 disabled:[&_.input]:bg-canvas">
-    <FormField class="max-w-xs" label="Measured on" :error="errors.measured_on">
-      <template #default="{ id }">
-        <input
-          :id="id"
-          v-model="form.measured_on"
-          type="date"
-          class="input"
-          :max="today()"
-          required
-        />
-      </template>
-    </FormField>
+    <div class="grid gap-4 md:grid-cols-2">
+      <FormField
+        label="Name (optional)"
+        :error="errors.title"
+        hint="Such as Office wear or Uniform"
+      >
+        <template #default="{ id }">
+          <input :id="id" v-model="form.title" class="input" maxlength="80" />
+        </template>
+      </FormField>
+      <FormField label="Measured on" :error="errors.measured_on">
+        <template #default="{ id }">
+          <input
+            :id="id"
+            v-model="form.measured_on"
+            type="date"
+            class="input"
+            :max="today()"
+            required
+          />
+        </template>
+      </FormField>
+    </div>
 
     <div v-for="(items, category) in groups" :key="category">
       <h3 class="font-semibold text-ink">{{ capitalize(String(category)) }}</h3>
@@ -60,7 +74,11 @@ const label = (field: MeasurementField) =>
               class="input"
               maxlength="255"
               :inputmode="field.data_type === 'text' ? 'text' : 'decimal'"
+              :list="field.suggestions ? `${id}-choices` : undefined"
             />
+            <datalist v-if="field.suggestions" :id="`${id}-choices`">
+              <option v-for="choice in field.suggestions" :key="choice" :value="choice" />
+            </datalist>
           </template>
         </FormField>
       </div>

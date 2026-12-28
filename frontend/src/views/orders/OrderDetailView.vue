@@ -8,6 +8,7 @@ import OrderStatusBadge from '@/components/orders/OrderStatusBadge.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useConfirm } from '@/composables/useConfirm'
+import { useInvoice } from '@/composables/useInvoice'
 import { useToast } from '@/composables/useToast'
 import { api } from '@/services/api'
 import { parseError } from '@/services/errors'
@@ -18,6 +19,7 @@ import { capitalize, formatDate, formatMoney, readable } from '@/utils/format'
 const route = useRoute()
 const auth = useAuthStore()
 const toast = useToast()
+const invoice = useInvoice()
 const { confirm } = useConfirm()
 const order = ref<Order | null>(null)
 const error = ref('')
@@ -82,6 +84,22 @@ watch(() => route.params.id, load, { immediate: true })
   <template v-if="order">
     <PageHeader :title="order.order_number" :subtitle="`Ordered ${formatDate(order.order_date)}`">
       <RouterLink class="btn-secondary" to="/orders">Back</RouterLink>
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="invoice.busy.value"
+        @click="invoice.open(order.id, order.order_number)"
+      >
+        View invoice
+      </button>
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="invoice.busy.value"
+        @click="invoice.open(order.id, order.order_number, true)"
+      >
+        Download invoice
+      </button>
       <RouterLink
         v-if="order.status !== 'cancelled' && auth.can('orders.update')"
         class="btn-secondary"

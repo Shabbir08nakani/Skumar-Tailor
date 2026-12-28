@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ShopDetailsForm from '@/components/settings/ShopDetailsForm.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useToast } from '@/composables/useToast'
@@ -39,6 +40,8 @@ onMounted(load)
 <template>
   <PageHeader title="Settings" />
   <ErrorMessage :message="error" />
+
+  <ShopDetailsForm />
 
   <section class="card">
     <h3 class="font-semibold">Stock</h3>

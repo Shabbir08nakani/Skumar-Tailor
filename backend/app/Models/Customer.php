@@ -7,6 +7,7 @@ use App\Models\Concerns\HasListQuery;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\TracksEditor;
 use Database\Factories\CustomerFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -47,9 +48,16 @@ class Customer extends Model
         return $this->belongsToMany(Group::class, 'customer_group')->withTimestamps();
     }
 
+    public function scopeUsingNumber(Builder $query, ?string $number): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('mobile_number', $number)
+            ->orWhere('alternate_mobile_number', $number));
+    }
+
     public static function searchable(): array
     {
-        return ['name', 'mobile_number', 'customer_id'];
+        return ['name', 'mobile_number', 'alternate_mobile_number', 'customer_id'];
     }
 
     public static function sortable(): array

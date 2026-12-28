@@ -186,7 +186,7 @@ router.beforeEach(() => {
 
 router.afterEach((to) => {
   navigating.value = false
-  document.title = to.meta.title ? `${to.meta.title} · Skumar-Tailor` : 'Skumar-Tailor'
+  document.title = to.meta.title ? `${to.meta.title} · Skumar Tailors` : 'Skumar Tailors'
 })
 
 router.onError(() => {

@@ -14,7 +14,14 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const id = computed(() => (route.name === 'customer-edit' ? String(route.params.id) : null))
-const existing = ref<Pick<Customer, 'id' | 'name' | 'is_active'> | null>(null)
+type Owner = Pick<Customer, 'id' | 'name' | 'is_active'>
+type NumberField = 'mobile_number' | 'alternate_mobile_number'
+const numberFields: { key: NumberField; label: string; required: boolean }[] = [
+  { key: 'mobile_number', label: 'Mobile number', required: true },
+  { key: 'alternate_mobile_number', label: 'Alternate mobile (optional)', required: false },
+]
+/** Who already has the number typed in each field. */
+const taken = ref<Partial<Record<NumberField, Owner>>>({})
 const loading = ref(false)
 const loadError = ref('')
 
@@ -28,7 +35,7 @@ const { values, errors, message, submitting, reset, submit } = useForm(() => ({
 
 async function load(): Promise<void> {
   reset()
-  existing.value = null
+  taken.value = {}
   loadError.value = ''
   if (!id.value) return
   loading.value = true
@@ -49,17 +56,21 @@ async function load(): Promise<void> {
   }
 }
 
-/** Finds an existing customer before a second profile is typed in. */
-async function lookup(): Promise<void> {
-  existing.value = null
-  if (id.value || values.mobile_number.replace(/\D/g, '').length < 10) return
+/** Warns as soon as a whole number is typed. Saving checks again on the server. */
+async function checkNumber(field: NumberField): Promise<void> {
+  delete taken.value[field]
+  const typed = values[field]
+  if (typed.replace(/\D/g, '').length < 10) return
   try {
     const { data } = await api.get<{ data: Customer | null }>('/api/v1/customers/lookup', {
-      params: { mobile: values.mobile_number },
+      params: { mobile: typed },
     })
-    existing.value = data.data
+    // Ignore a reply for a number that has since been changed, and the customer being edited.
+    if (values[field] === typed && data.data && String(data.data.id) !== id.value) {
+      taken.value[field] = data.data
+    }
   } catch {
-    // Saving checks again, so a failed lookup does not block the form.
+    // A failed check does not block the form.
   }
 }
 
@@ -71,8 +82,10 @@ async function save(): Promise<void> {
     toast.success(id.value ? 'Customer updated.' : 'Customer created.')
     await router.push(`/customers/${data.data.id}`)
   })
-  if (error?.data.existing_customer) {
-    existing.value = error.data.existing_customer as Customer
+  const owner = error?.data.existing_customer as Owner | undefined
+  const field = numberFields.find(({ key }) => error?.fields[key])
+  if (owner && field) {
+    taken.value[field.key] = owner
   }
 }
 
@@ -89,43 +102,39 @@ watch(() => route.fullPath, load, { immediate: true })
     class="card grid max-w-3xl gap-4 md:grid-cols-2"
     @submit.prevent="save"
   >
-    <FormField label="Mobile number" :error="errors.mobile_number" hint="10-digit Indian number">
-      <template #default="{ id: fieldId }">
-        <input
-          :id="fieldId"
-          v-model="values.mobile_number"
-          class="input"
-          type="tel"
-          inputmode="numeric"
-          maxlength="16"
-          required
-          @blur="lookup"
-        />
-      </template>
-    </FormField>
-    <FormField label="Alternate mobile (optional)" :error="errors.alternate_mobile_number">
-      <template #default="{ id: fieldId }">
-        <input
-          :id="fieldId"
-          v-model="values.alternate_mobile_number"
-          class="input"
-          type="tel"
-          inputmode="numeric"
-          maxlength="16"
-        />
-      </template>
-    </FormField>
-
-    <div v-if="existing" class="notice md:col-span-2" role="alert">
-      {{ existing.name }} already uses this number{{ existing.is_active ? '' : ' (deactivated)' }}.
-      <RouterLink class="link" :to="`/customers/${existing.id}`">Open their profile</RouterLink>
-    </div>
-
     <FormField label="Full name" :error="errors.name">
       <template #default="{ id: fieldId }">
         <input :id="fieldId" v-model="values.name" class="input" maxlength="255" required />
       </template>
     </FormField>
+    <div v-for="field in numberFields" :key="field.key">
+      <FormField
+        :label="field.label"
+        :error="errors[field.key]"
+        :hint="field.required ? '10-digit Indian number' : undefined"
+      >
+        <template #default="{ id: fieldId }">
+          <input
+            :id="fieldId"
+            v-model="values[field.key]"
+            class="input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="16"
+            :required="field.required"
+            @input="checkNumber(field.key)"
+          />
+        </template>
+      </FormField>
+      <p v-if="taken[field.key]" class="notice mt-2" role="alert">
+        {{ taken[field.key]?.name }} already uses this number{{
+          taken[field.key]?.is_active ? '' : ' (deactivated)'
+        }}.
+        <RouterLink class="link" :to="`/customers/${taken[field.key]?.id}`"
+          >Open their profile</RouterLink
+        >
+      </p>
+    </div>
     <FormField label="Address" :error="errors.address">
       <template #default="{ id: fieldId }">
         <input :id="fieldId" v-model="values.address" class="input" maxlength="500" required />
@@ -139,7 +148,11 @@ watch(() => route.fullPath, load, { immediate: true })
 
     <ErrorMessage class="md:col-span-2" :message="message" />
     <div class="flex gap-2 md:col-span-2">
-      <button type="submit" class="btn-primary" :disabled="submitting">
+      <button
+        type="submit"
+        class="btn-primary"
+        :disabled="submitting || Object.keys(taken).length > 0"
+      >
         {{ submitting ? 'Saving...' : 'Save' }}
       </button>
       <RouterLink class="btn-secondary" :to="id ? `/customers/${id}` : '/customers'"

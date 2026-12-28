@@ -23,6 +23,7 @@ class MeasurementRequest extends FormRequest
 
         return [
             'measured_on' => ['required', 'date_format:Y-m-d', "before_or_equal:$today"],
+            'title' => ['nullable', 'string', 'max:80'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'values' => ['present', 'array', 'max:200'],
             'values.*' => ['nullable', 'max:255'],

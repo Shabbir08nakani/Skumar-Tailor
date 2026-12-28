@@ -1,29 +1,79 @@
 @import 'tailwindcss';
 
 /*
- * Theme. Change the colours, font or corner size here and every screen follows.
+ * Theme. Every screen takes its colours, fonts and corners from these names.
+ * To change the look, edit the values. To add a theme, copy one of the blocks
+ * below and list it in src/composables/useTheme.ts.
  */
-@theme {
-  --color-canvas: #faf9f7;
+@theme static {
+  /* Emerald, the default */
+  --color-canvas: #f7f5f0;
   --color-surface: #ffffff;
-  --color-ink: #1f1d1a;
-  --color-muted: #736e66;
-  --color-line: #e8e4de;
-  --color-accent: #2f4b43;
-  --color-accent-hover: #223a33;
-  --color-accent-soft: #edf2ef;
-  --color-success: #2e6b47;
-  --color-success-soft: #e8f3ec;
-  --color-warning: #8a5a12;
-  --color-warning-soft: #fbf1de;
-  --color-danger: #a8362d;
-  --color-danger-soft: #fbeae8;
-  --color-info: #33567a;
-  --color-info-soft: #e9f0f7;
+  --color-ink: #1d1c19;
+  --color-muted: #6b665d;
+  --color-line: #e6e1d8;
+  --color-accent: #1f4a3f;
+  --color-accent-hover: #163830;
+  --color-accent-soft: #e9f1ee;
+  --color-on-accent: #ffffff;
+  --color-brand: #1f4a3f;
+  --color-on-brand: #fdfbf6;
+  --color-gold: #c4953a;
+  --color-success: #2a6a44;
+  --color-success-soft: #e6f2ea;
+  --color-warning: #82530c;
+  --color-warning-soft: #fbf0da;
+  --color-danger: #a3342b;
+  --color-danger-soft: #fbe9e7;
+  --color-info: #2f5276;
+  --color-info-soft: #e7eff7;
 
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Noto Serif Display', 'Noto Serif', Georgia, serif;
   --radius-control: 0.625rem;
   --radius-panel: 1rem;
+}
+
+:root[data-theme='indigo'] {
+  --color-canvas: #f5f6fa;
+  --color-line: #e2e4ee;
+  --color-accent: #303a78;
+  --color-accent-hover: #232b5c;
+  --color-accent-soft: #eaecf8;
+  --color-brand: #252d63;
+}
+
+:root[data-theme='maroon'] {
+  --color-canvas: #faf6f4;
+  --color-line: #ece2de;
+  --color-accent: #7a2e38;
+  --color-accent-hover: #5f222b;
+  --color-accent-soft: #f7ebec;
+  --color-brand: #64242e;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #121412;
+  --color-surface: #1b1e1c;
+  --color-ink: #eceae4;
+  --color-muted: #a29e94;
+  --color-line: #30342f;
+  --color-accent: #7fc4ac;
+  --color-accent-hover: #9ad3be;
+  --color-accent-soft: #1f322c;
+  --color-on-accent: #10201b;
+  --color-brand: #17231f;
+  --color-on-brand: #f4efe3;
+  --color-gold: #d9ac52;
+  --color-success: #84cfa0;
+  --color-success-soft: #1a2f22;
+  --color-warning: #e3b566;
+  --color-warning-soft: #33280f;
+  --color-danger: #f0928a;
+  --color-danger-soft: #3a1d1a;
+  --color-info: #9cc0e6;
+  --color-info-soft: #1a2837;
 }
 
 body {
@@ -45,13 +95,13 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent-hover;
+    @apply btn bg-accent text-on-accent shadow-sm hover:bg-accent-hover;
   }
   .btn-secondary {
     @apply btn border border-line bg-surface text-ink hover:bg-accent-soft;
   }
   .btn-danger {
-    @apply btn bg-danger text-white hover:brightness-90;
+    @apply btn bg-danger text-surface hover:brightness-90;
   }
   .btn-ghost {
     @apply btn px-2 py-1 text-muted hover:bg-accent-soft hover:text-ink;
@@ -63,7 +113,7 @@ body {
     @apply w-full rounded-control border border-line bg-surface px-3 py-2 text-sm transition-colors focus:border-accent focus:outline-2 focus:outline-accent/20 disabled:bg-canvas disabled:text-muted;
   }
   .card {
-    @apply rounded-panel border border-line bg-surface p-6;
+    @apply rounded-panel border border-line bg-surface p-6 shadow-xs;
   }
   .notice {
     @apply rounded-control bg-warning-soft px-4 py-3 text-sm text-warning;
@@ -83,4 +133,10 @@ body {
   .badge-muted {
     @apply badge bg-canvas text-muted ring-1 ring-line;
   }
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
