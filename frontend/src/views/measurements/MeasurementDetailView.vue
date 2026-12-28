@@ -81,7 +81,7 @@ watch(() => route.params.id, load, { immediate: true })
 
 <template>
   <ErrorMessage :message="loadError" />
-  <p v-if="!record && !loadError" class="text-sm text-slate-500" role="status">Loading...</p>
+  <p v-if="!record && !loadError" class="text-sm text-muted" role="status">Loading...</p>
 
   <template v-if="record?.customer">
     <PageHeader title="Measurement" :subtitle="record.customer.name">
@@ -98,9 +98,7 @@ watch(() => route.params.id, load, { immediate: true })
       </button>
     </PageHeader>
 
-    <p v-if="record.is_used" class="rounded border border-amber-300 bg-amber-50 p-3 text-sm">
-      This measurement is used in an order.
-    </p>
+    <p v-if="record.is_used" class="notice">This measurement is used in an order.</p>
 
     <form class="card space-y-4" @submit.prevent="save">
       <MeasurementInputs

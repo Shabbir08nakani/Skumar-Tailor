@@ -4,7 +4,7 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Phases 0 to 5 completed; Phase 6 and later phases have not started.
+- **Implementation status:** Phases 0 to 6 completed; Phases 7 and 8 have not started.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
@@ -904,12 +904,14 @@ Implement customer/group purchase history and payment status tracking.
 
 ## Completion Checklist
 
-- [ ] Order CRUD complete.
-- [ ] Payment/status rules tested.
-- [ ] Delivery and cancellation work.
-- [ ] Snapshot behavior tested.
-- [ ] Customer/group histories complete.
-- [ ] No inventory side effects.
+- [x] Order CRUD complete.
+- [x] Payment/status rules tested.
+- [x] Delivery and cancellation work.
+- [x] Snapshot behavior tested.
+- [x] Customer/group histories complete.
+- [x] No inventory side effects.
+
+Orders are built from items (garment, quantity, price, measurement) in place of a jodi count. See PROJECT_REQUIREMENTS.md section 14A.
 
 ---
 
@@ -1142,6 +1144,12 @@ Validate the complete system and remove cross-module defects.
 ## To do after all phases
 
 Start only after Phase 8, with separate approval.
+
+### Theme
+
+- [x] Minimalist base theme, with colours, font and corner sizes in `frontend/src/assets/main.css`.
+- [ ] Adjust colours, font, logo and layout to the shop's requirements.
+- [ ] Decide whether to remove the unused PrimeVue packages. The app no longer loads them.
 
 ### Order progress tracking
 

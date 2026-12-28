@@ -13,8 +13,8 @@ const { toasts, dismiss } = useToast()
       v-for="toast in toasts"
       :key="toast.id"
       type="button"
-      class="block w-full rounded px-4 py-3 text-left text-sm text-white shadow-lg"
-      :class="toast.type === 'success' ? 'bg-green-700' : 'bg-red-700'"
+      class="block w-full rounded-control px-4 py-3 text-left text-sm text-white shadow-lg"
+      :class="toast.type === 'success' ? 'bg-success' : 'bg-danger'"
       @click="dismiss(toast.id)"
     >
       {{ toast.message }}

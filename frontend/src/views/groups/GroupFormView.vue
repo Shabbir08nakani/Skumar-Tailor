@@ -65,7 +65,7 @@ watch(() => route.fullPath, load, { immediate: true })
 <template>
   <PageHeader :title="id ? 'Edit group' : 'New group'" />
   <ErrorMessage :message="loadError" />
-  <p v-if="loading" class="text-sm text-slate-500" role="status">Loading...</p>
+  <p v-if="loading" class="text-sm text-muted" role="status">Loading...</p>
 
   <form
     v-else-if="!loadError"

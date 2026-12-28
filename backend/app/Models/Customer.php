@@ -35,6 +35,12 @@ class Customer extends Model
         return $this->hasMany(MeasurementRecord::class);
     }
 
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     /** @return BelongsToMany<Group, $this> */
     public function groups(): BelongsToMany
     {

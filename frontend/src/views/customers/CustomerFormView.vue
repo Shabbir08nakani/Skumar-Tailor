@@ -82,7 +82,7 @@ watch(() => route.fullPath, load, { immediate: true })
 <template>
   <PageHeader :title="id ? 'Edit customer' : 'New customer'" />
   <ErrorMessage :message="loadError" />
-  <p v-if="loading" class="text-sm text-slate-500" role="status">Loading...</p>
+  <p v-if="loading" class="text-sm text-muted" role="status">Loading...</p>
 
   <form
     v-else-if="!loadError"
@@ -116,11 +116,7 @@ watch(() => route.fullPath, load, { immediate: true })
       </template>
     </FormField>
 
-    <div
-      v-if="existing"
-      class="rounded border border-amber-300 bg-amber-50 p-3 text-sm md:col-span-2"
-      role="alert"
-    >
+    <div v-if="existing" class="notice md:col-span-2" role="alert">
       {{ existing.name }} already uses this number{{ existing.is_active ? '' : ' (deactivated)' }}.
       <RouterLink class="link" :to="`/customers/${existing.id}`">Open their profile</RouterLink>
     </div>

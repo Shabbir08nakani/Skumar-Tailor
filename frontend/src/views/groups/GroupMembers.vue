@@ -75,7 +75,7 @@ async function remove(customer: Customer): Promise<void> {
 
 <template>
   <section class="space-y-4">
-    <h3 class="text-lg font-semibold text-slate-900">Members</h3>
+    <h3 class="text-lg font-semibold text-ink">Members</h3>
 
     <CustomerPicker
       v-if="group.is_active && auth.can('groups.attach')"
@@ -108,7 +108,7 @@ async function remove(customer: Customer): Promise<void> {
       </template>
       <template #is_active="{ row }"><StatusBadge :active="row.is_active" /></template>
       <template #actions="{ row }">
-        <button type="button" class="text-sm text-red-600" :disabled="busy" @click="remove(row)">
+        <button type="button" class="text-sm text-danger" :disabled="busy" @click="remove(row)">
           Remove
         </button>
       </template>

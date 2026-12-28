@@ -71,7 +71,6 @@ After changing `backend/.env`, run `php8.2 artisan config:clear` and restart the
 | `Unsupported engine` or Vite will not start | Update Node |
 | Blank page | Read the browser Console (`F12`) |
 | Vite starts on 5174 instead of 5173 | Stop the old server. Login only works from the addresses in `.env` |
-| Red `Invalid PrimeUI License` notice | PrimeVue has no licence key. The app still works |
 
 ## 6. Sign-in and permission errors
 

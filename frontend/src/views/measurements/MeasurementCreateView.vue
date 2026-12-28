@@ -45,7 +45,7 @@ async function save(): Promise<void> {
 <template>
   <PageHeader title="New measurement" :subtitle="customer?.name" />
   <ErrorMessage :message="loadError" />
-  <p v-if="!customer && !loadError" class="text-sm text-slate-500" role="status">Loading...</p>
+  <p v-if="!customer && !loadError" class="text-sm text-muted" role="status">Loading...</p>
 
   <form v-if="customer" class="card space-y-4" @submit.prevent="save">
     <MeasurementInputs :fields="fields" :model-value="values" :errors="errors" />

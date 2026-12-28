@@ -5,7 +5,7 @@ defineProps<{ message: string }>()
 <template>
   <div
     v-if="message"
-    class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+    class="rounded-control bg-danger-soft px-4 py-3 text-sm text-danger"
     role="alert"
   >
     {{ message }} <slot />

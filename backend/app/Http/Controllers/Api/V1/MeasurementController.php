@@ -30,7 +30,10 @@ class MeasurementController extends Controller
         Gate::authorize('viewAny', MeasurementRecord::class);
 
         return MeasurementResource::collection(
-            MeasurementRecord::query()->whereBelongsTo($customer)->with('customer')->listed($request, 'measured_on')
+            MeasurementRecord::query()
+                ->whereBelongsTo($customer)
+                ->with($request->boolean('with_values') ? ['customer', 'values'] : ['customer'])
+                ->listed($request, 'measured_on')
         );
     }
 

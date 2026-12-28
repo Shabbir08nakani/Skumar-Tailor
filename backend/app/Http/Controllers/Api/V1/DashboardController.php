@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +19,8 @@ class DashboardController extends Controller
             'data' => [
                 'customers' => $this->countMetric('customers'),
                 'groups' => $this->countMetric('groups'),
-                'orders' => $this->orderCountMetric(),
-                'jodi_sold' => $this->jodiMetric(),
+                'orders' => ['available' => true, 'value' => $this->liveOrders()->count()],
+                'items_sold' => $this->itemsSoldMetric(),
                 'available_stock' => $this->stockMetric(),
             ],
         ]);
@@ -54,33 +57,19 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function recentOrders(): JsonResponse
+    public function recentOrders(Request $request): JsonResponse
     {
-        if (! Schema::hasTable('orders')) {
-            return $this->unavailableCollection('Order data is available after the Order module is implemented.');
-        }
-
-        if (Schema::hasColumn('orders', 'status')) {
-            return $this->unavailableCollection('Order status rules, including cancelled orders, must be defined before this metric is shown.');
-        }
-
-        $columns = array_values(array_filter(
-            ['id', 'order_number', 'customer_id', 'order_date', 'jodi_quantity', 'total_amount', 'created_at'],
-            fn (string $column): bool => Schema::hasColumn('orders', $column),
-        ));
-
-        if (! in_array('id', $columns, true)) {
-            return $this->unavailableCollection('The order table does not yet have the expected identifier.');
+        if (! $request->user()->can('viewAny', Order::class)) {
+            return $this->unavailableCollection('You do not have permission to view orders.');
         }
 
         return response()->json([
             'data' => [
                 'available' => true,
-                'records' => DB::table('orders')
-                    ->select($columns)
-                    ->orderByDesc(Schema::hasColumn('orders', 'order_date') ? 'order_date' : 'id')
+                'records' => Order::query()
+                    ->latest('id')
                     ->limit(5)
-                    ->get(),
+                    ->get(['id', 'order_number', 'order_date', 'status', 'total_amount']),
             ],
         ]);
     }
@@ -131,30 +120,17 @@ class DashboardController extends Controller
         return ['available' => true, 'value' => DB::table($table)->count()];
     }
 
-    private function orderCountMetric(): array
+    /** Cancelled orders are left out of every total. */
+    private function liveOrders(): Builder
     {
-        if (! Schema::hasTable('orders')) {
-            return $this->unavailableMetric('Order data is available after the Order module is implemented.');
-        }
-
-        if (Schema::hasColumn('orders', 'status')) {
-            return $this->unavailableMetric('Order status rules, including cancelled orders, must be defined before this metric is shown.');
-        }
-
-        return ['available' => true, 'value' => DB::table('orders')->count()];
+        return Order::query()->where('status', '!=', Order::CANCELLED);
     }
 
-    private function jodiMetric(): array
+    private function itemsSoldMetric(): array
     {
-        if (! Schema::hasTable('orders') || ! Schema::hasColumn('orders', 'jodi_quantity')) {
-            return $this->unavailableMetric('Jodi totals are available after the Order module defines its quantity field.');
-        }
+        $sold = OrderItem::query()->whereIn('order_id', $this->liveOrders()->select('id'))->sum('quantity');
 
-        if (Schema::hasColumn('orders', 'status')) {
-            return $this->unavailableMetric('Order status rules, including cancelled orders, must be defined before this metric is shown.');
-        }
-
-        return ['available' => true, 'value' => (int) DB::table('orders')->sum('jodi_quantity')];
+        return ['available' => true, 'value' => (int) $sold];
     }
 
     private function stockMetric(): array

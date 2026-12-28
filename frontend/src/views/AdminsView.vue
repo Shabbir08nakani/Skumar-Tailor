@@ -98,7 +98,7 @@ onMounted(async () => {
   </PageHeader>
 
   <form v-if="showForm" class="card grid gap-4 md:grid-cols-2" @submit.prevent="save">
-    <h3 class="font-semibold text-slate-900 md:col-span-2">{{ title }}</h3>
+    <h3 class="font-semibold text-ink md:col-span-2">{{ title }}</h3>
     <FormField label="Name" :error="errors.name">
       <template #default="{ id }"
         ><input :id="id" v-model="values.name" class="input" required
@@ -191,7 +191,7 @@ onMounted(async () => {
           <button
             v-if="row.is_active && auth.can('admins.deactivate')"
             type="button"
-            class="text-red-600"
+            class="text-danger"
             @click="setActive(row, false)"
           >
             Deactivate
@@ -199,7 +199,7 @@ onMounted(async () => {
           <button
             v-else-if="!row.is_active && auth.can('admins.activate')"
             type="button"
-            class="text-green-700"
+            class="text-success"
             @click="setActive(row, true)"
           >
             Activate

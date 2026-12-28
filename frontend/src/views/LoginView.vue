@@ -27,20 +27,36 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-    <form class="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm" @submit.prevent="submit">
-      <h1 class="text-xl font-semibold text-slate-900">Sign in</h1>
-      <p class="mt-1 text-sm text-slate-500">Skumar-Tailor administration</p>
+  <main class="flex min-h-screen items-center justify-center p-4">
+    <form class="card w-full max-w-sm p-8" @submit.prevent="submit">
+      <h1 class="text-2xl font-semibold tracking-tight">Skumar-Tailor</h1>
+      <p class="mt-1 text-sm text-muted">Sign in to continue</p>
 
-      <label class="mt-6 block text-sm font-medium text-slate-700" for="email">Email</label>
-      <input id="email" v-model="email" type="email" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+      <label class="mt-8 mb-1 block text-sm font-medium" for="email">Email</label>
+      <input
+        id="email"
+        v-model="email"
+        type="email"
+        required
+        class="input"
+        autocomplete="username"
+      />
 
-      <label class="mt-4 block text-sm font-medium text-slate-700" for="password">Password</label>
-      <input id="password" v-model="password" type="password" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+      <label class="mt-4 mb-1 block text-sm font-medium" for="password">Password</label>
+      <input
+        id="password"
+        v-model="password"
+        type="password"
+        required
+        class="input"
+        autocomplete="current-password"
+      />
 
-      <p v-if="error" class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</p>
+      <p v-if="error" class="mt-4 rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
+        {{ error }}
+      </p>
 
-      <button type="submit" :disabled="loading" class="mt-6 w-full rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+      <button type="submit" :disabled="loading" class="btn-primary mt-6 w-full">
         {{ loading ? 'Signing in...' : 'Sign in' }}
       </button>
     </form>

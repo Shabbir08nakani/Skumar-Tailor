@@ -50,10 +50,10 @@ function choose(customer: Customer): void {
       </template>
     </FormField>
 
-    <p v-if="results && results.length === 0" class="mt-2 text-sm text-slate-500" role="status">
+    <p v-if="results && results.length === 0" class="mt-2 text-sm text-muted" role="status">
       No active customer matches.
     </p>
-    <ul v-else-if="results" class="mt-2 divide-y divide-slate-100 rounded border border-slate-200">
+    <ul v-else-if="results" class="mt-2 divide-y divide-line rounded border border-line">
       <li
         v-for="customer in results"
         :key="customer.id"

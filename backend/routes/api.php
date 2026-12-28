@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\GroupCustomerController;
 use App\Http\Controllers\Api\V1\MeasurementController;
 use App\Http\Controllers\Api\V1\MeasurementFieldController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +48,15 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('measurement-fields', MeasurementFieldController::class)
             ->only(['index', 'store', 'update'])
             ->parameters(['measurement-fields' => 'field']);
+
+        Route::apiResource('orders', OrderController::class)->except(['destroy']);
+        Route::post('/orders/{order}/complete', [OrderController::class, 'complete']);
+        Route::post('/orders/{order}/deliver', [OrderController::class, 'deliver']);
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+        Route::post('/orders/{order}/payments', [PaymentController::class, 'store']);
+        Route::post('/orders/{order}/payments/{payment}/void', [PaymentController::class, 'void'])->scopeBindings();
+        Route::get('/customers/{customer}/orders', [OrderController::class, 'forCustomer']);
+        Route::get('/groups/{group}/orders', [OrderController::class, 'forGroup']);
 
         Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
 

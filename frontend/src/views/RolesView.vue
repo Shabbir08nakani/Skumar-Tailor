@@ -82,7 +82,7 @@ onMounted(load)
       </template>
     </FormField>
     <fieldset class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      <legend class="mb-2 text-sm font-medium text-slate-700">Permissions</legend>
+      <legend class="mb-2 text-sm font-medium text-ink">Permissions</legend>
       <label
         v-for="permission in available"
         :key="permission"
@@ -105,8 +105,8 @@ onMounted(load)
     class="card flex flex-wrap items-start justify-between gap-4"
   >
     <div>
-      <h3 class="font-semibold text-slate-900">{{ role.name }}</h3>
-      <p class="mt-1 text-sm text-slate-600">
+      <h3 class="font-semibold text-ink">{{ role.name }}</h3>
+      <p class="mt-1 text-sm text-muted">
         {{
           !role.is_editable
             ? 'Full access'

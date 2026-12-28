@@ -753,6 +753,14 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Confirmed:** every change keeps the previous version.
 - Order snapshots stay unchanged, as before.
 
+### Order items (answers questions 6 and 7)
+
+- **Confirmed:** an order holds any number of items, each with its own garment, quantity and measurement. Quantities are not tied to jodi or pairs. Where this document says "jodi", read "item quantity".
+- **Proposed:** each item has a whole-number quantity and a price each; the order total is calculated from the items.
+- **Proposed:** a garment that has measurement fields needs a measurement. Other garments do not.
+- **Proposed:** items can change only while the order is `received`. The order keeps its own copy of each measurement, and staff can ask for the latest values.
+- **Proposed:** a group can be put on an order only if the customer belongs to it.
+
 ### Payments (answers questions 8 and 9)
 
 - **Confirmed:** the app does not process payments. Staff only record them. Advance and partial payments are supported.
@@ -767,7 +775,7 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Proposed:** cancellation records who cancelled (`client` or `shop`), reason, date and admin. Delivery records date and admin, with an optional expected delivery date on the order.
 - **Proposed:** delivery with a balance due is allowed after a warning.
 - **Confirmed:** detailed progress per order (cutting, stitching and so on) is future scope. See DEVELOPMENT_ROADMAP.md, "To do after all phases".
-- **Proposed:** cancelled orders are left out of order and jodi totals. Their payment entries stay in history.
+- **Proposed:** cancelled orders are left out of order and item totals. Their payment entries stay in history.
 - **Confirmed:** when an order with an advance or other payment is cancelled, the app asks whether the money was returned. If yes, it records the return; if no, the money is kept.
 - **Proposed:** a return is a `refund` entry with amount (up to the amount paid), date, method and admin. A kept amount needs no extra entry. No money moves through the app.
 

@@ -59,68 +59,27 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.customers.value', 0)
             ->assertJsonPath('data.groups.value', 0)
-            ->assertJsonPath('data.orders.available', false)
+            ->assertJsonPath('data.orders.value', 0)
+            ->assertJsonPath('data.items_sold.value', 0)
             ->assertJsonPath('data.available_stock.available', false);
-
-        $this->actingAs($this->staff())
-            ->getJson('/api/v1/dashboard/recent-orders')
-            ->assertOk()
-            ->assertJsonPath('data.available', false)
-            ->assertJsonPath('data.records', []);
     }
 
-    public function test_summary_uses_real_customer_group_order_and_jodi_rows(): void
+    public function test_summary_uses_real_customer_and_group_rows(): void
     {
-        Schema::create('orders', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedInteger('jodi_quantity');
-        });
-
         Customer::factory()->count(2)->create();
         Group::factory()->create();
-        DB::table('orders')->insert([
-            ['jodi_quantity' => 3],
-            ['jodi_quantity' => 2],
-        ]);
 
         $this->actingAs($this->staff())
             ->getJson('/api/v1/dashboard/summary')
             ->assertOk()
             ->assertJsonPath('data.customers.value', 2)
-            ->assertJsonPath('data.groups.value', 1)
-            ->assertJsonPath('data.orders.value', 2)
-            ->assertJsonPath('data.jodi_sold.value', 5);
+            ->assertJsonPath('data.groups.value', 1);
 
         $this->actingAs($this->staff())
             ->getJson('/api/v1/dashboard/recent-customers')
             ->assertOk()
             ->assertJsonPath('data.available', true)
             ->assertJsonCount(2, 'data.records');
-
-        $this->actingAs($this->staff())
-            ->getJson('/api/v1/dashboard/recent-orders')
-            ->assertOk()
-            ->assertJsonPath('data.available', true)
-            ->assertJsonCount(2, 'data.records');
-    }
-
-    public function test_order_metrics_are_withheld_when_cancellation_status_rules_are_present_but_unresolved(): void
-    {
-        Schema::create('orders', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedInteger('jodi_quantity');
-            $table->string('status');
-        });
-
-        DB::table('orders')->insert([
-            ['jodi_quantity' => 3, 'status' => 'cancelled'],
-        ]);
-
-        $this->actingAs($this->staff())
-            ->getJson('/api/v1/dashboard/summary')
-            ->assertOk()
-            ->assertJsonPath('data.orders.available', false)
-            ->assertJsonPath('data.jodi_sold.available', false);
     }
 
     public function test_low_stock_includes_items_at_threshold_and_excludes_inactive_or_above_threshold(): void

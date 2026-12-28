@@ -79,6 +79,51 @@ export interface Measurement {
   history?: MeasurementVersion[]
 }
 
+export type OrderStatus = 'received' | 'completed' | 'delivered' | 'cancelled'
+
+export interface OrderItem {
+  id: number
+  garment: string
+  quantity: number
+  unit_price: string
+  measurement_record_id: number | null
+  measured_on: string | null
+  measurements: { field_code: string; label: string; unit: string | null; value: string }[]
+}
+
+export interface Payment {
+  id: number
+  type: 'advance' | 'partial' | 'final' | 'refund'
+  amount: string
+  paid_on: string
+  method: 'cash' | 'upi' | 'card' | 'other'
+  note: string | null
+  recorded_by: string | null
+  voided_at: string | null
+  void_reason: string | null
+}
+
+export interface Order {
+  id: number
+  order_number: string
+  order_date: string
+  expected_delivery_date: string | null
+  status: OrderStatus
+  total_amount: string
+  paid_amount: string
+  balance: string
+  payment_status: 'unpaid' | 'partially_paid' | 'paid'
+  notes: string | null
+  delivered_at: string | null
+  cancelled_by_party: 'client' | 'shop' | null
+  cancel_reason: string | null
+  customer?: Pick<Customer, 'id' | 'customer_id' | 'name' | 'mobile_number'>
+  group?: Pick<Group, 'id' | 'name' | 'code'> | null
+  quantity?: number
+  items?: OrderItem[]
+  payments?: Payment[]
+}
+
 export interface Paginated<T> {
   data: T[]
   meta: { current_page: number; last_page: number; total: number }

@@ -16,11 +16,11 @@ watch(pending, async (value) => {
   <dialog
     v-if="pending"
     ref="dialog"
-    class="m-auto w-full max-w-md rounded-lg p-6 shadow-xl backdrop:bg-slate-900/50"
+    class="m-auto w-full max-w-md rounded-panel bg-surface p-6 text-ink shadow-xl backdrop:bg-ink/40"
     @cancel.prevent="answer(false)"
   >
-    <h3 class="text-lg font-semibold text-slate-900">{{ pending.title }}</h3>
-    <p class="mt-2 text-sm text-slate-600">{{ pending.message }}</p>
+    <h3 class="text-lg font-semibold text-ink">{{ pending.title }}</h3>
+    <p class="mt-2 text-sm text-muted">{{ pending.message }}</p>
     <div class="mt-6 flex justify-end gap-2">
       <button type="button" class="btn-secondary" @click="answer(false)">Cancel</button>
       <button

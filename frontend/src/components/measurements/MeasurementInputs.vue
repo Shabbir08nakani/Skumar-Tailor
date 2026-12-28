@@ -30,7 +30,7 @@ const label = (field: MeasurementField) =>
 </script>
 
 <template>
-  <fieldset :disabled="readonly" class="space-y-6 disabled:[&_.input]:bg-slate-100">
+  <fieldset :disabled="readonly" class="space-y-6 disabled:[&_.input]:bg-canvas">
     <FormField class="max-w-xs" label="Measured on" :error="errors.measured_on">
       <template #default="{ id }">
         <input
@@ -45,7 +45,7 @@ const label = (field: MeasurementField) =>
     </FormField>
 
     <div v-for="(items, category) in groups" :key="category">
-      <h3 class="font-semibold text-slate-900">{{ capitalize(String(category)) }}</h3>
+      <h3 class="font-semibold text-ink">{{ capitalize(String(category)) }}</h3>
       <div class="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
         <FormField
           v-for="field in items"
@@ -65,7 +65,7 @@ const label = (field: MeasurementField) =>
         </FormField>
       </div>
     </div>
-    <p v-if="errors.values" class="text-sm text-red-600" role="alert">{{ errors.values }}</p>
+    <p v-if="errors.values" class="text-sm text-danger" role="alert">{{ errors.values }}</p>
 
     <FormField label="Notes (optional)" :error="errors.notes">
       <template #default="{ id }">

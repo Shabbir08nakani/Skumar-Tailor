@@ -4,10 +4,7 @@ defineEmits<{ change: [page: number] }>()
 </script>
 
 <template>
-  <nav
-    class="flex items-center justify-between gap-4 text-sm text-slate-600"
-    aria-label="Pagination"
-  >
+  <nav class="flex items-center justify-between gap-4 text-sm text-muted" aria-label="Pagination">
     <span>{{ total }} {{ total === 1 ? 'record' : 'records' }}</span>
     <div class="flex items-center gap-3">
       <button

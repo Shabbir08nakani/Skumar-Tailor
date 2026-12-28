@@ -25,6 +25,11 @@ final class Permissions
         'measurements.view',
         'measurements.create',
         'measurements.update',
+        'orders.view',
+        'orders.create',
+        'orders.update',
+        'orders.cancel',
+        'orders.void',
     ];
 
     /** Held by Super Admin only, so staff can never raise their own access. */
@@ -48,5 +53,8 @@ final class Permissions
         'measurements.view',
         'measurements.create',
         'measurements.update',
+        'orders.view',
+        'orders.create',
+        'orders.update',
     ];
 }

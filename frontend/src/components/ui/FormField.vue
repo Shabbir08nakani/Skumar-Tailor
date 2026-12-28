@@ -7,9 +7,9 @@ const id = useId()
 
 <template>
   <div>
-    <label :for="id" class="mb-1 block text-sm font-medium text-slate-700">{{ label }}</label>
+    <label :for="id" class="mb-1 block text-sm font-medium text-ink">{{ label }}</label>
     <slot :id="id" />
-    <p v-if="error" class="mt-1 text-sm text-red-600" role="alert">{{ error }}</p>
-    <p v-else-if="hint" class="mt-1 text-xs text-slate-500">{{ hint }}</p>
+    <p v-if="error" class="mt-1 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-else-if="hint" class="mt-1 text-xs text-muted">{{ hint }}</p>
   </div>
 </template>
