@@ -34,7 +34,7 @@ class AdminController extends Controller
             ->when($request->filled('role'), fn ($query) => $query->role($request->string('role')->toString()))
             ->when($request->filled('status'), fn ($query) => $query->where('is_active', $request->string('status')->toString() === 'active'))
             ->orderBy('name')
-            ->paginate($request->integer('per_page', 15)->clamp(5, 100));
+            ->paginate(max(5, min($request->integer('per_page', 15), 100)));
 
         return AdminResource::collection($admins);
     }
