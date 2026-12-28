@@ -76,3 +76,6 @@ pnpm-debug.log*
 uploads/
 tmp/
 temp/
+
+# Database backups
+backups/

@@ -1,0 +1,14 @@
+# Keeps secrets and locally built files out of the images.
+.git
+**/.env
+**/.env.*
+**/node_modules
+backend/vendor
+backend/bootstrap/cache/*.php
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/database/*.sqlite
+frontend/dist
+backups

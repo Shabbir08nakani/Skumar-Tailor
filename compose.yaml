@@ -1,0 +1,83 @@
+# The whole app: MySQL, the Laravel API (PHP 8.2) and Nginx serving the Vue build.
+# First run:  ./docker/setup.sh && docker compose up -d --build     (see DOCKER.md)
+name: skumar-tailor
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: skumar_tailor
+      MYSQL_USER: skumar
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run ./docker/setup.sh first}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run ./docker/setup.sh first}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./docker/create-test-database.sh:/docker-entrypoint-initdb.d/10-test-database.sh:ro
+    ports:
+      # This computer only, for database tools and for running the tests.
+      - "127.0.0.1:${DB_HOST_PORT:-3308}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: Skumar-Tailor
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Run ./docker/setup.sh first}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      FRONTEND_URL: ${APP_URL:-http://localhost:8080}
+      SANCTUM_STATEFUL_DOMAINS: ${APP_DOMAINS:-localhost:8080,127.0.0.1:8080}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: warning
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: skumar_tailor
+      DB_USERNAME: skumar
+      DB_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      # PHP starts listening only after the database has been migrated.
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: web
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  # The database lives here. "docker compose down" keeps it; "down -v" deletes it.
+  dbdata:

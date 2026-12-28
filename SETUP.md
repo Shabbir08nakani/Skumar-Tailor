@@ -1,5 +1,7 @@
 # Running Skumar-Tailor locally
 
+> To run the whole app without installing PHP, Node or MySQL, use Docker: see [DOCKER.md](DOCKER.md).
+
 The backend is Laravel (`backend/`, port 8000) and the frontend is Vue with Vite (`frontend/`, port 5173).
 
 If something does not work, see [DEBUGGING.md](DEBUGGING.md).
