@@ -29,6 +29,8 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 | 14 | Negative stock | Blocked. A setting allows it for Super Admin, with a reason | |
 | 15 | Stock reasons | Needed for stock out and adjustments, optional for stock in. Free text | |
 | 16 | Stock units | Metre (2 decimals), piece, box, roll (whole numbers) | |
+| 17 | Password re-entry | Asked before changing admins, roles or settings, then remembered for 15 minutes | |
+| 18 | Admin passwords | 12 or more characters with upper and lower case, a number and a symbol | |
 
 ## Not decided, and not built
 
@@ -38,3 +40,12 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 - Permanent deletion of a customer who has no history.
 - An audit log screen.
 - Removing the unused PrimeVue packages.
+
+## Known issues
+
+- PHP 8.5 and 8.6 give an error with the installed Laravel version. Use PHP 8.2.
+- `npm audit` reports 5 moderate issues in development tools only. The packages shipped to the browser have none.
+- Customer, order and group numbers can skip a value if a save fails part way.
+- Simultaneous stock withdrawals were checked by hand, not by an automated test.
+- Speed has not been measured with large amounts of data.
+- The app has not been run on a production server yet.

@@ -7,6 +7,7 @@ use App\Http\Requests\ListRequest;
 use App\Http\Requests\StoreAdminRequest;
 use App\Http\Requests\UpdateAdminRequest;
 use App\Http\Resources\AdminResource;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -23,7 +24,7 @@ class AdminController extends Controller
         Gate::authorize('viewAny', User::class);
 
         $admins = User::query()
-            ->with('roles')
+            ->with(['roles.permissions', 'permissions'])
             ->when($request->validated('role'), fn ($query, $role) => $query->role($role))
             ->when($request->validated('status'), fn ($query, $status) => $query->where('is_active', $status === 'active'))
             ->listed($request);
@@ -45,6 +46,7 @@ class AdminController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
         $admin->syncRoles([$validated['role']]);
+        AuditLog::record('admin.created', $admin->id, ['role' => $validated['role']]);
 
         return new AdminResource($admin);
     }
@@ -67,6 +69,10 @@ class AdminController extends Controller
         Gate::authorize('update', $admin);
         $validated = $request->validated();
 
+        if ($admin->is($request->user()) && array_key_exists('is_active', $validated) && ! $validated['is_active']) {
+            throw ValidationException::withMessages(['is_active' => ['You cannot deactivate your own account.']]);
+        }
+
         if ($admin->isSuperAdmin()) {
             $activeSuperAdminCount = User::role('Super Admin')
                 ->where('is_active', true)
@@ -87,11 +93,15 @@ class AdminController extends Controller
         }
 
         $admin->fill($validated);
+        $changed = array_keys($admin->getDirty());
         $admin->save();
 
         if (isset($validated['role'])) {
             $admin->syncRoles([$validated['role']]);
         }
+
+        // Field names only, so the password never reaches the log.
+        AuditLog::record('admin.updated', $admin->id, array_filter(['changed' => $changed, 'role' => $validated['role'] ?? null]));
 
         return new AdminResource($admin->load('roles'));
     }
@@ -103,6 +113,7 @@ class AdminController extends Controller
     {
         Gate::authorize('activate', $admin);
         $admin->update(['is_active' => true]);
+        AuditLog::record('admin.activated', $admin->id);
 
         return new AdminResource($admin->load('roles'));
     }
@@ -111,6 +122,7 @@ class AdminController extends Controller
     {
         Gate::authorize('deactivate', $admin);
         $admin->update(['is_active' => false]);
+        AuditLog::record('admin.deactivated', $admin->id);
 
         return new AdminResource($admin->load('roles'));
     }

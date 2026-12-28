@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminIsActive;
+use App\Http\Middleware\EnsurePasswordConfirmed;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,9 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->api(append: SecurityHeaders::class);
         $middleware->alias([
             'permission' => PermissionMiddleware::class,
             'active' => EnsureAdminIsActive::class,
+            'password.recent' => EnsurePasswordConfirmed::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

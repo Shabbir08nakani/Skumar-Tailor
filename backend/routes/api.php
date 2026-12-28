@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MeasurementController;
 use App\Http\Controllers\Api\V1\MeasurementFieldController;
 use App\Http\Controllers\Api\V1\OrderClothController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PasswordConfirmationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -27,6 +28,8 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1');
     Route::post('/auth/logout', [AuthController::class, 'logout'])
         ->middleware('auth:sanctum');
+    Route::post('/auth/confirm-password', PasswordConfirmationController::class)
+        ->middleware(['auth:sanctum', 'active', 'throttle:5,1']);
     Route::get('/auth/me', [AuthController::class, 'me'])
         ->middleware(['auth:sanctum', 'active']);
 
@@ -74,15 +77,24 @@ Route::prefix('v1')->group(function () {
 
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('/settings', [SettingController::class, 'show']);
-            Route::patch('/settings', [SettingController::class, 'update']);
+            Route::get('/roles', [RoleController::class, 'index']);
+
+            Route::middleware('password.recent')->group(function () {
+                Route::patch('/settings', [SettingController::class, 'update']);
+                Route::apiResource('roles', RoleController::class)->only(['store', 'update']);
+            });
         });
 
-        Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
+        Route::middleware('permission:admins.view')->group(function () {
+            Route::get('/admins', [AdminController::class, 'index']);
+            Route::get('/admins/{admin}', [AdminController::class, 'show']);
 
-        Route::apiResource('admins', AdminController::class)
-            ->except(['destroy'])
-            ->parameters(['admins' => 'admin']);
-        Route::post('/admins/{admin}/activate', [AdminController::class, 'activate']);
-        Route::post('/admins/{admin}/deactivate', [AdminController::class, 'deactivate']);
+            Route::middleware('password.recent')->group(function () {
+                Route::post('/admins', [AdminController::class, 'store']);
+                Route::match(['put', 'patch'], '/admins/{admin}', [AdminController::class, 'update']);
+                Route::post('/admins/{admin}/activate', [AdminController::class, 'activate']);
+                Route::post('/admins/{admin}/deactivate', [AdminController::class, 'deactivate']);
+            });
+        });
     });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
@@ -22,9 +22,15 @@ const links = computed(() =>
   ].filter((link) => link.show),
 )
 
+const content = useTemplateRef<HTMLElement>('content')
+
 watch(
-  () => route.fullPath,
-  () => (open.value = false),
+  () => route.path,
+  () => {
+    open.value = false
+    // Keyboard and screen-reader users start at the new page, not back in the menu.
+    content.value?.focus({ preventScroll: true })
+  },
 )
 
 async function logout(): Promise<void> {
@@ -35,6 +41,11 @@ async function logout(): Promise<void> {
 
 <template>
   <div class="min-h-screen">
+    <a
+      href="#content"
+      class="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+      >Skip to content</a
+    >
     <header
       class="flex items-center justify-between border-b border-line bg-surface px-5 py-3 md:hidden"
     >
@@ -48,7 +59,7 @@ async function logout(): Promise<void> {
       :class="open ? 'block' : 'hidden'"
     >
       <h1 class="hidden text-lg font-semibold text-ink md:block">Skumar-Tailor</h1>
-      <nav class="space-y-1 md:mt-8">
+      <nav class="space-y-1 md:mt-8" aria-label="Main">
         <RouterLink
           v-for="link in links"
           :key="link.to"
@@ -63,7 +74,12 @@ async function logout(): Promise<void> {
       <p class="mt-8 text-xs text-muted">{{ auth.admin?.name }}</p>
       <button type="button" class="mt-1 text-sm text-danger" @click="logout">Logout</button>
     </aside>
-    <main class="space-y-6 p-5 md:ml-64 md:p-8">
+    <main
+      id="content"
+      ref="content"
+      tabindex="-1"
+      class="space-y-6 p-5 outline-none md:ml-64 md:p-8"
+    >
       <RouterView />
     </main>
   </div>

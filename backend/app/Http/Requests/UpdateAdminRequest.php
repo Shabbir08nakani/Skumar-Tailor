@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateAdminRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class UpdateAdminRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255', 'unique:users,email,'.$this->route('admin')->id],
-            'password' => ['sometimes', 'nullable', 'string', 'min:12', 'confirmed'],
+            'password' => ['sometimes', 'nullable', 'string', 'confirmed', Password::defaults()],
             'role' => ['sometimes', 'required', 'exists:roles,name'],
             'is_active' => ['sometimes', 'boolean'],
         ];

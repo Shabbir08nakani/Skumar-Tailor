@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoleRequest;
 use App\Http\Resources\RoleResource;
+use App\Models\AuditLog;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -24,6 +25,7 @@ class RoleController extends Controller
     {
         $role = Role::create(['name' => $request->validated('name'), 'guard_name' => 'web']);
         $role->syncPermissions($request->validated('permissions'));
+        AuditLog::record('role.created', $role->id, ['name' => $role->name, 'permissions' => $request->validated('permissions')]);
 
         return new RoleResource($role->load('permissions'));
     }
@@ -37,6 +39,7 @@ class RoleController extends Controller
 
         $role->update(['name' => $name]);
         $role->syncPermissions($request->validated('permissions'));
+        AuditLog::record('role.updated', $role->id, ['name' => $role->name, 'permissions' => $request->validated('permissions')]);
 
         return new RoleResource($role->load('permissions'));
     }

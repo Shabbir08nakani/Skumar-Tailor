@@ -3,7 +3,11 @@
 return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
-    'allowed_origins' => ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    // The live address comes from FRONTEND_URL. Both local spellings are allowed on a developer machine only.
+    'allowed_origins' => array_values(array_unique(array_filter([
+        rtrim((string) env('FRONTEND_URL', 'http://127.0.0.1:5173'), '/'),
+        ...(env('APP_ENV', 'production') === 'local' ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : []),
+    ]))),
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],

@@ -112,7 +112,11 @@ onMounted(async () => {
     <FormField
       label="Password"
       :error="errors.password"
-      :hint="editing ? 'Leave blank to keep the current password' : 'At least 12 characters'"
+      :hint="
+        editing
+          ? 'Leave blank to keep the current password'
+          : '12+ characters with upper and lower case, a number and a symbol'
+      "
     >
       <template #default="{ id }"
         ><input

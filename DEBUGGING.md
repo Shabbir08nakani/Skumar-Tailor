@@ -87,6 +87,7 @@ Open the app on `127.0.0.1`, not `localhost`.
 | Measurement form has no fields | `php8.2 artisan db:seed` |
 | Menu permissions missing after an update | `php8.2 artisan db:seed`, then sign in again |
 | `429 Too Many Requests` | Wait a minute |
+| Asked for your password while working | Normal for admins, roles and settings. It lasts 15 minutes |
 
 ## 7. Do not do these to fix an error
 

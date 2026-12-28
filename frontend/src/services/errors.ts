@@ -28,6 +28,7 @@ export function parseError(error: unknown): ApiError {
   const messages: Record<number, string> = {
     403: 'You do not have permission to do that.',
     404: 'That record was not found.',
+    423: 'Nothing was changed, because your password was not confirmed.',
     429: 'Too many changes at once. Wait a minute and try again.',
   }
   const fallback = status >= 500 ? 'Something went wrong on the server.' : data?.message

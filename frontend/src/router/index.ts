@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -8,6 +9,7 @@ declare module 'vue-router' {
     guestOnly?: boolean
     permission?: string
     superAdmin?: boolean
+    title?: string
   }
 }
 
@@ -18,156 +20,177 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Sign in' },
     },
     {
       path: '/',
       component: AdminLayout,
       meta: { requiresAuth: true },
       children: [
-        { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
+        {
+          path: '',
+          name: 'home',
+          component: () => import('@/views/HomeView.vue'),
+          meta: { title: 'Dashboard' },
+        },
         {
           path: 'customers',
           name: 'customers',
           component: () => import('@/views/customers/CustomerListView.vue'),
-          meta: { permission: 'customers.view' },
+          meta: { permission: 'customers.view', title: 'Customers' },
         },
         {
           path: 'customers/new',
           name: 'customer-create',
           component: () => import('@/views/customers/CustomerFormView.vue'),
-          meta: { permission: 'customers.create' },
+          meta: { permission: 'customers.create', title: 'New customer' },
         },
         {
           path: 'customers/:id(\\d+)',
           name: 'customer-detail',
           component: () => import('@/views/customers/CustomerDetailView.vue'),
-          meta: { permission: 'customers.view' },
+          meta: { permission: 'customers.view', title: 'Customer' },
         },
         {
           path: 'customers/:id(\\d+)/edit',
           name: 'customer-edit',
           component: () => import('@/views/customers/CustomerFormView.vue'),
-          meta: { permission: 'customers.update' },
+          meta: { permission: 'customers.update', title: 'Edit customer' },
         },
         {
           path: 'groups',
           name: 'groups',
           component: () => import('@/views/groups/GroupListView.vue'),
-          meta: { permission: 'groups.view' },
+          meta: { permission: 'groups.view', title: 'Groups' },
         },
         {
           path: 'groups/new',
           name: 'group-create',
           component: () => import('@/views/groups/GroupFormView.vue'),
-          meta: { permission: 'groups.create' },
+          meta: { permission: 'groups.create', title: 'New group' },
         },
         {
           path: 'groups/:id(\\d+)',
           name: 'group-detail',
           component: () => import('@/views/groups/GroupDetailView.vue'),
-          meta: { permission: 'groups.view' },
+          meta: { permission: 'groups.view', title: 'Group' },
         },
         {
           path: 'groups/:id(\\d+)/edit',
           name: 'group-edit',
           component: () => import('@/views/groups/GroupFormView.vue'),
-          meta: { permission: 'groups.update' },
+          meta: { permission: 'groups.update', title: 'Edit group' },
         },
         {
           path: 'measurements',
           name: 'measurements',
           component: () => import('@/views/measurements/MeasurementListView.vue'),
-          meta: { permission: 'measurements.view' },
+          meta: { permission: 'measurements.view', title: 'Measurements' },
         },
         {
           path: 'measurements/:id(\\d+)',
           name: 'measurement-detail',
           component: () => import('@/views/measurements/MeasurementDetailView.vue'),
-          meta: { permission: 'measurements.view' },
+          meta: { permission: 'measurements.view', title: 'Measurement' },
         },
         {
           path: 'customers/:customerId(\\d+)/measurements/new',
           name: 'measurement-create',
           component: () => import('@/views/measurements/MeasurementCreateView.vue'),
-          meta: { permission: 'measurements.create' },
+          meta: { permission: 'measurements.create', title: 'New measurement' },
         },
         {
           path: 'settings/measurement-fields',
           name: 'measurement-fields',
           component: () => import('@/views/measurements/MeasurementFieldsView.vue'),
-          meta: { superAdmin: true },
+          meta: { superAdmin: true, title: 'Measurement fields' },
         },
         {
           path: 'orders',
           name: 'orders',
           component: () => import('@/views/orders/OrderListView.vue'),
-          meta: { permission: 'orders.view' },
+          meta: { permission: 'orders.view', title: 'Orders' },
         },
         {
           path: 'orders/new',
           name: 'order-create',
           component: () => import('@/views/orders/OrderFormView.vue'),
-          meta: { permission: 'orders.create' },
+          meta: { permission: 'orders.create', title: 'New order' },
         },
         {
           path: 'orders/:id(\\d+)',
           name: 'order-detail',
           component: () => import('@/views/orders/OrderDetailView.vue'),
-          meta: { permission: 'orders.view' },
+          meta: { permission: 'orders.view', title: 'Order' },
         },
         {
           path: 'orders/:id(\\d+)/edit',
           name: 'order-edit',
           component: () => import('@/views/orders/OrderFormView.vue'),
-          meta: { permission: 'orders.update' },
+          meta: { permission: 'orders.update', title: 'Edit order' },
         },
         {
           path: 'inventory',
           name: 'inventory',
           component: () => import('@/views/inventory/InventoryListView.vue'),
-          meta: { permission: 'inventory.view' },
+          meta: { permission: 'inventory.view', title: 'Inventory' },
         },
         {
           path: 'inventory/new',
           name: 'inventory-create',
           component: () => import('@/views/inventory/InventoryFormView.vue'),
-          meta: { permission: 'inventory.create' },
+          meta: { permission: 'inventory.create', title: 'New item' },
         },
         {
           path: 'inventory/:id(\\d+)',
           name: 'inventory-detail',
           component: () => import('@/views/inventory/InventoryDetailView.vue'),
-          meta: { permission: 'inventory.view' },
+          meta: { permission: 'inventory.view', title: 'Stock item' },
         },
         {
           path: 'inventory/:id(\\d+)/edit',
           name: 'inventory-edit',
           component: () => import('@/views/inventory/InventoryFormView.vue'),
-          meta: { permission: 'inventory.update' },
+          meta: { permission: 'inventory.update', title: 'Edit item' },
         },
         {
           path: 'settings',
           name: 'settings',
           component: () => import('@/views/SettingsView.vue'),
-          meta: { superAdmin: true },
+          meta: { superAdmin: true, title: 'Settings' },
         },
         {
           path: 'admins',
           name: 'admins',
           component: () => import('@/views/AdminsView.vue'),
-          meta: { permission: 'admins.view' },
+          meta: { permission: 'admins.view', title: 'Admin management' },
         },
         {
           path: 'roles',
           name: 'roles',
           component: () => import('@/views/RolesView.vue'),
-          meta: { superAdmin: true },
+          meta: { superAdmin: true, title: 'Staff roles' },
         },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+/** True while a screen and its data check are loading. */
+export const navigating = ref(false)
+
+router.beforeEach(() => {
+  navigating.value = true
+})
+
+router.afterEach((to) => {
+  navigating.value = false
+  document.title = to.meta.title ? `${to.meta.title} · Skumar-Tailor` : 'Skumar-Tailor'
+})
+
+router.onError(() => {
+  navigating.value = false
 })
 
 router.beforeEach(async (to) => {

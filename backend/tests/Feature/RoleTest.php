@@ -16,6 +16,8 @@ class RoleTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
+        $this->withHeader('Referer', 'http://127.0.0.1:5173')
+            ->withSession(['auth.password_confirmed_at' => time()]);
     }
 
     private function admin(string $role): User

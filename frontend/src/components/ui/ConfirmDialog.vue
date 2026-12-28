@@ -17,9 +17,10 @@ watch(pending, async (value) => {
     v-if="pending"
     ref="dialog"
     class="m-auto w-full max-w-md rounded-panel bg-surface p-6 text-ink shadow-xl backdrop:bg-ink/40"
+    aria-labelledby="confirm-title"
     @cancel.prevent="answer(false)"
   >
-    <h3 class="text-lg font-semibold text-ink">{{ pending.title }}</h3>
+    <h3 id="confirm-title" class="text-lg font-semibold text-ink">{{ pending.title }}</h3>
     <p class="mt-2 text-sm text-muted">{{ pending.message }}</p>
     <div class="mt-6 flex justify-end gap-2">
       <button type="button" class="btn-secondary" @click="answer(false)">Cancel</button>

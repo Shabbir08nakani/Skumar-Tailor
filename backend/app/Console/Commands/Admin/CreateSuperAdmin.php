@@ -35,6 +35,7 @@ class CreateSuperAdmin extends Command
 
         if ($existing) {
             $this->error('A Super Admin already exists. Refusing duplicate initial provisioning.');
+
             return self::FAILURE;
         }
 
@@ -49,13 +50,14 @@ class CreateSuperAdmin extends Command
         ], [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'password' => ['required', Password::defaults()],
         ]);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $error) {
                 $this->error($error);
             }
+
             return self::FAILURE;
         }
 
@@ -63,6 +65,7 @@ class CreateSuperAdmin extends Command
 
         if (User::role('Super Admin')->exists()) {
             $this->error('A Super Admin was created while provisioning was in progress. Refusing duplicate.');
+
             return self::FAILURE;
         }
 
@@ -75,6 +78,7 @@ class CreateSuperAdmin extends Command
         $admin->syncRoles(['Super Admin']);
 
         $this->info("Super Admin {$admin->email} created successfully.");
+
         return self::SUCCESS;
     }
 }

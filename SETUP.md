@@ -111,6 +111,44 @@ Restart both servers afterwards. Also check `backend/.env.example` for new setti
 
 See [DEBUGGING.md](DEBUGGING.md).
 
+## Going live
+
+`php artisan serve` and `npm run dev` are for development only. On the live server:
+
+1. Serve `backend/public` with Nginx or Apache and PHP 8.2 FPM, over HTTPS.
+2. Set these in `backend/.env`:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://api.example.com
+FRONTEND_URL=https://app.example.com
+SANCTUM_STATEFUL_DOMAINS=app.example.com
+SESSION_DOMAIN=.example.com
+SESSION_SECURE_COOKIE=true
+LOG_LEVEL=warning
+```
+
+The app and the API must share a parent domain, or sign-in will not work.
+
+3. Install and prepare the backend:
+
+```bash
+php8.2 "$(command -v composer)" install --no-dev --optimize-autoloader
+php8.2 artisan migrate --force
+php8.2 artisan db:seed --force
+php8.2 artisan config:cache
+php8.2 artisan route:cache
+```
+
+4. Build the frontend with the API address, then serve `frontend/dist`. Send unknown paths to `index.html`.
+
+```bash
+VITE_API_BASE_URL=https://api.example.com npm run build
+```
+
+5. Back up the database every day, and test restoring it.
+
 ## Tests
 
 The backend tests erase their database, so they use a separate one. Create it once and give your database user access:

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminManagementTest extends TestCase
@@ -15,12 +15,15 @@ class AdminManagementTest extends TestCase
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
+        $this->withHeader('Referer', 'http://127.0.0.1:5173')
+            ->withSession(['auth.password_confirmed_at' => time()]);
     }
 
     private function superAdmin(): User
     {
         $admin = User::factory()->create();
         $admin->assignRole('Super Admin');
+
         return $admin;
     }
 

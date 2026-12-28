@@ -23,6 +23,7 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
           <th
             v-for="column in columns"
             :key="column.key"
+            scope="col"
             class="p-3 font-medium text-ink"
             :aria-sort="
               sort === column.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined
@@ -39,7 +40,8 @@ const value = (row: T, key: string) => (row as Record<string, unknown>)[key]
                 sort === column.key ? (direction === 'asc' ? '▲' : '▼') : ''
               }}</span>
             </button>
-            <template v-else>{{ column.label }}</template>
+            <template v-else-if="column.label">{{ column.label }}</template>
+            <span v-else class="sr-only">Actions</span>
           </th>
         </tr>
       </thead>

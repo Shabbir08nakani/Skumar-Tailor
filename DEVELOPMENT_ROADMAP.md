@@ -4,7 +4,7 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Phases 0 to 7 completed; Phase 8 has not started.
+- **Implementation status:** Phases 0 to 8 completed. Open questions and known issues are in PENDING_DECISIONS.md.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
@@ -366,7 +366,7 @@ Create the protected admin shell and the minimum Super Admin/Staff authorization
 - [x] Permission-based staff roles: screen and APIs to create roles and choose permissions (`GET/POST/PATCH /api/v1/roles`), Super Admin only.
 - [x] Menu and buttons shown according to permissions, not role name. The backend enforces the same permissions.
 - [x] Each later phase adds its permissions and the default Staff access to the seeder, without overwriting changes made to roles.
-- [ ] Password confirmation for sensitive changes.
+- [x] Password confirmation for sensitive changes.
 - [x] Backend tests runnable (`phpunit.xml.dist`).
 
 ---
@@ -1136,12 +1136,14 @@ Validate the complete system and remove cross-module defects.
 
 ## Completion Checklist
 
-- [ ] Full tests pass.
-- [ ] Build passes.
-- [ ] Security review complete.
-- [ ] UI flows consistent.
-- [ ] Known issues reported.
-- [ ] Future features excluded.
+- [x] Full tests pass.
+- [x] Build passes.
+- [x] Security review complete.
+- [x] UI flows consistent.
+- [x] Known issues reported.
+- [x] Future features excluded.
+
+The security review was done by the development side, with automated checks of every route. It is not an independent audit. No indexes were added beyond those on keys and filtered columns, because speed has not been measured with real data.
 
 ## To do after all phases
 
