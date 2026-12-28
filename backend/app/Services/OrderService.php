@@ -59,10 +59,18 @@ class OrderService
         });
     }
 
+    public function moveStage(Order $order, string $stage): Order
+    {
+        return $this->lock->run($order, function (Order $order) use ($stage): void {
+            abort_unless(in_array($stage, Order::STAGE_MOVES[$order->status] ?? [], true), 409, 'The order cannot move to that stage from here.');
+            $order->forceFill(['status' => $stage])->save();
+        });
+    }
+
     public function complete(Order $order): Order
     {
         return $this->lock->run($order, function (Order $order): void {
-            $this->assertStatus($order, [Order::RECEIVED], 'Only a received order can be completed.');
+            $this->assertStatus($order, Order::IN_WORK, 'Only an order still being made can be completed.');
             $order->forceFill(['status' => Order::COMPLETED, 'completed_at' => now()])->save();
         });
     }
@@ -79,7 +87,7 @@ class OrderService
     public function cancel(Order $order, array $data, User $by): Order
     {
         return $this->lock->run($order, function (Order $order) use ($data, $by): void {
-            $this->assertStatus($order, [Order::RECEIVED, Order::COMPLETED], 'This order can no longer be cancelled.');
+            $this->assertStatus($order, [...Order::IN_WORK, Order::COMPLETED], 'This order can no longer be cancelled.');
 
             $order->forceFill([
                 'status' => Order::CANCELLED,

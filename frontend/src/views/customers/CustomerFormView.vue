@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import GroupPicker from '@/components/GroupPicker.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import FormField from '@/components/ui/FormField.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -8,7 +9,8 @@ import { useForm } from '@/composables/useForm'
 import { useToast } from '@/composables/useToast'
 import { api } from '@/services/api'
 import { parseError } from '@/services/errors'
-import type { Customer } from '@/types'
+import { useAuthStore } from '@/stores/auth'
+import type { Customer, Group } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -23,6 +25,10 @@ const numberFields: { key: NumberField; label: string; required: boolean }[] = [
 /** Who already has the number typed in each field. */
 const taken = ref<Partial<Record<NumberField, Owner>>>({})
 const loading = ref(false)
+const auth = useAuthStore()
+/** Groups to join once a new customer has been saved. */
+const joining = ref<Group[]>([])
+const canJoin = computed(() => !id.value && auth.can('groups.view') && auth.can('groups.attach'))
 const loadError = ref('')
 
 const { values, errors, message, submitting, reset, submit } = useForm(() => ({
@@ -36,6 +42,7 @@ const { values, errors, message, submitting, reset, submit } = useForm(() => ({
 async function load(): Promise<void> {
   reset()
   taken.value = {}
+  joining.value = []
   loadError.value = ''
   if (!id.value) return
   loading.value = true
@@ -74,12 +81,28 @@ async function checkNumber(field: NumberField): Promise<void> {
   }
 }
 
+function choose(group: Group): void {
+  if (!joining.value.some((chosen) => chosen.id === group.id)) joining.value.push(group)
+}
+
+/** The customer is already saved, so a group that fails is reported and can be added later. */
+async function joinGroups(customerId: number): Promise<void> {
+  for (const group of joining.value) {
+    try {
+      await api.post(`/api/v1/groups/${group.id}/customers`, { customer_id: customerId })
+    } catch (thrown) {
+      toast.error(`Not added to ${group.name}: ${parseError(thrown).message}`)
+    }
+  }
+}
+
 async function save(): Promise<void> {
   const error = await submit(async () => {
     const { data } = id.value
       ? await api.patch<{ data: Customer }>(`/api/v1/customers/${id.value}`, values)
       : await api.post<{ data: Customer }>('/api/v1/customers', values)
     toast.success(id.value ? 'Customer updated.' : 'Customer created.')
+    await joinGroups(data.data.id)
     await router.push(`/customers/${data.data.id}`)
   })
   const owner = error?.data.existing_customer as Owner | undefined
@@ -145,6 +168,23 @@ watch(() => route.fullPath, load, { immediate: true })
         <textarea :id="fieldId" v-model="values.notes" class="input" rows="3" maxlength="5000" />
       </template>
     </FormField>
+
+    <div v-if="canJoin" class="space-y-2 md:col-span-2">
+      <GroupPicker label="Groups (optional)" :busy="submitting" @select="choose" />
+      <ul class="flex flex-wrap gap-2" aria-label="Chosen groups">
+        <li v-for="group in joining" :key="group.id" class="badge-muted flex items-center gap-2">
+          {{ group.name }}
+          <button
+            type="button"
+            class="cursor-pointer text-danger"
+            :aria-label="`Do not add to ${group.name}`"
+            @click="joining = joining.filter((chosen) => chosen.id !== group.id)"
+          >
+            ✕
+          </button>
+        </li>
+      </ul>
+    </div>
 
     <ErrorMessage class="md:col-span-2" :message="message" />
     <div class="flex gap-2 md:col-span-2">

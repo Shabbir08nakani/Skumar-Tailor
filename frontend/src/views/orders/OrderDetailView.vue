@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import OrderCancelForm from '@/components/orders/OrderCancelForm.vue'
 import OrderItemCloths from '@/components/orders/OrderItemCloths.vue'
+import OrderProgress from '@/components/orders/OrderProgress.vue'
 import OrderPayments from '@/components/orders/OrderPayments.vue'
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
@@ -13,7 +14,7 @@ import { useToast } from '@/composables/useToast'
 import { api } from '@/services/api'
 import { parseError } from '@/services/errors'
 import { useAuthStore } from '@/stores/auth'
-import type { Order } from '@/types'
+import type { Order, OrderStatus } from '@/types'
 import { capitalize, formatDate, formatMoney, readable } from '@/utils/format'
 
 const route = useRoute()
@@ -36,6 +37,28 @@ async function load(): Promise<void> {
     order.value = data.data
   } catch (thrown) {
     error.value = parseError(thrown).message
+  }
+}
+
+const STAGE_ACTIONS: Partial<Record<OrderStatus, { next: OrderStatus; label: string }>> = {
+  received: { next: 'cutting', label: 'Start cutting' },
+  cutting: { next: 'stitching', label: 'Start stitching' },
+}
+const PREVIOUS: Partial<Record<OrderStatus, OrderStatus>> = {
+  cutting: 'received',
+  stitching: 'cutting',
+}
+const inWork = (status: OrderStatus) => ['received', 'cutting', 'stitching'].includes(status)
+
+async function setStage(stage: OrderStatus): Promise<void> {
+  const target = order.value
+  if (!target) return
+  try {
+    const { data } = await api.post<{ data: Order }>(`/api/v1/orders/${target.id}/stage`, { stage })
+    order.value = data.data
+    toast.success(`Order is now ${readable(data.data.status).toLowerCase()}.`)
+  } catch (thrown) {
+    toast.error(parseError(thrown).message)
   }
 }
 
@@ -106,14 +129,31 @@ watch(() => route.params.id, load, { immediate: true })
         :to="`/orders/${order.id}/edit`"
         >Edit</RouterLink
       >
-      <button
-        v-if="order.status === 'received' && auth.can('orders.update')"
-        type="button"
-        class="btn-primary"
-        @click="move('complete')"
-      >
-        Mark completed
-      </button>
+      <template v-if="inWork(order.status) && auth.can('orders.update')">
+        <button
+          v-if="PREVIOUS[order.status]"
+          type="button"
+          class="btn-ghost"
+          @click="setStage(PREVIOUS[order.status]!)"
+        >
+          Move back
+        </button>
+        <button
+          type="button"
+          :class="STAGE_ACTIONS[order.status] ? 'btn-secondary' : 'btn-primary'"
+          @click="move('complete')"
+        >
+          Mark completed
+        </button>
+        <button
+          v-if="STAGE_ACTIONS[order.status]"
+          type="button"
+          class="btn-primary"
+          @click="setStage(STAGE_ACTIONS[order.status]!.next)"
+        >
+          {{ STAGE_ACTIONS[order.status]!.label }}
+        </button>
+      </template>
       <button
         v-if="order.status === 'completed' && auth.can('orders.update')"
         type="button"
@@ -123,7 +163,7 @@ watch(() => route.params.id, load, { immediate: true })
         Mark delivered
       </button>
       <button
-        v-if="['received', 'completed'].includes(order.status) && auth.can('orders.cancel')"
+        v-if="(inWork(order.status) || order.status === 'completed') && auth.can('orders.cancel')"
         type="button"
         class="btn-danger"
         @click="cancelling = true"
@@ -183,6 +223,8 @@ watch(() => route.params.id, load, { immediate: true })
         <dd class="whitespace-pre-line">{{ order.notes }}</dd>
       </div>
     </dl>
+
+    <OrderProgress v-if="order.status !== 'cancelled'" :order="order" />
 
     <section class="card">
       <h3 class="font-semibold">Items</h3>

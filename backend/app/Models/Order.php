@@ -17,13 +17,27 @@ class Order extends Model
 
     public const RECEIVED = 'received';
 
+    public const CUTTING = 'cutting';
+
+    public const STITCHING = 'stitching';
+
     public const COMPLETED = 'completed';
 
     public const DELIVERED = 'delivered';
 
     public const CANCELLED = 'cancelled';
 
-    public const STATUSES = [self::RECEIVED, self::COMPLETED, self::DELIVERED, self::CANCELLED];
+    /** Still being made. */
+    public const IN_WORK = [self::RECEIVED, self::CUTTING, self::STITCHING];
+
+    /** One step forward, or back to correct a mistake. Completing and delivering have their own rules. */
+    public const STAGE_MOVES = [
+        self::RECEIVED => [self::CUTTING],
+        self::CUTTING => [self::STITCHING, self::RECEIVED],
+        self::STITCHING => [self::CUTTING],
+    ];
+
+    public const STATUSES = [...self::IN_WORK, self::COMPLETED, self::DELIVERED, self::CANCELLED];
 
     public const PAYMENT_STATUSES = ['unpaid', 'partially_paid', 'paid'];
 
@@ -42,6 +56,27 @@ class Order extends Model
             'total_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (Order $order) => $order->recordStage());
+        static::updated(function (Order $order): void {
+            if ($order->wasChanged('status')) {
+                $order->recordStage();
+            }
+        });
+    }
+
+    private function recordStage(): void
+    {
+        $this->stageChanges()->create(['status' => $this->status, 'user_id' => auth()->id()]);
+    }
+
+    /** @return HasMany<OrderStageChange, $this> */
+    public function stageChanges(): HasMany
+    {
+        return $this->hasMany(OrderStageChange::class)->orderBy('id');
     }
 
     public static function publicIdColumn(): string

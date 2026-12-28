@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import CustomerGroups from '@/components/customers/CustomerGroups.vue'
 import MeasurementTable from '@/components/measurements/MeasurementTable.vue'
 import OrderTable from '@/components/orders/OrderTable.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
@@ -22,6 +23,16 @@ async function load(): Promise<void> {
   if (!route.params.id) return
   customer.value = null
   error.value = ''
+  try {
+    const { data } = await api.get<{ data: Customer }>(`/api/v1/customers/${route.params.id}`)
+    customer.value = data.data
+  } catch (thrown) {
+    error.value = parseError(thrown).message
+  }
+}
+
+/** Reloads without blanking the page. */
+async function refresh(): Promise<void> {
   try {
     const { data } = await api.get<{ data: Customer }>(`/api/v1/customers/${route.params.id}`)
     customer.value = data.data
@@ -93,17 +104,7 @@ watch(() => route.params.id, load, { immediate: true })
       </div>
     </dl>
 
-    <section v-if="customer.groups" class="card">
-      <h3 class="font-semibold text-ink">Groups</h3>
-      <ul v-if="customer.groups.length" class="mt-2 flex flex-wrap gap-3">
-        <li v-for="group in customer.groups" :key="group.id">
-          <RouterLink class="link" :to="`/groups/${group.id}`"
-            >{{ group.name }} ({{ group.code }})</RouterLink
-          >
-        </li>
-      </ul>
-      <p v-else class="mt-2 text-sm text-muted">Not in any group.</p>
-    </section>
+    <CustomerGroups v-if="customer.groups" :customer="customer" @changed="refresh" />
 
     <section v-if="auth.can('measurements.view')" class="space-y-3">
       <div class="flex items-center justify-between gap-3">

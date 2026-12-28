@@ -35,6 +35,8 @@ class AuthController extends Controller
             ]);
         }
 
+        $admin->forceFill(['last_login_at' => now()])->save();
+
         return response()->json([
             'admin' => new AdminResource($admin),
         ]);

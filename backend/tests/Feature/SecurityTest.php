@@ -25,7 +25,7 @@ class SecurityTest extends TestCase
     private const PUBLIC_ROUTES = ['api/v1/health', 'api/v1/auth/login'];
 
     /** Open to any signed-in admin. */
-    private const OWN_ACCOUNT = ['api/v1/auth/me', 'api/v1/auth/logout', 'api/v1/auth/confirm-password'];
+    private const OWN_ACCOUNT = ['api/v1/auth/me', 'api/v1/auth/logout', 'api/v1/auth/confirm-password', 'api/v1/auth/password', 'api/v1/auth/profile'];
 
     /** @return array<int, array{string, string, string}> method, uri template, url with real ids */
     private function apiRoutes(array $ids): array

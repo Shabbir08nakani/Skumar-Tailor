@@ -17,12 +17,12 @@ class User extends Authenticatable
 
     public static function searchable(): array
     {
-        return ['name', 'email'];
+        return ['name', 'email', 'phone'];
     }
 
     public static function sortable(): array
     {
-        return ['name', 'email', 'created_at'];
+        return ['name', 'email', 'created_at', 'last_login_at'];
     }
 
     /**
@@ -35,6 +35,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active',
+        'phone',
     ];
 
     /**
@@ -58,6 +59,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 

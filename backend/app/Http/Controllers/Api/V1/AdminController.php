@@ -42,6 +42,7 @@ class AdminController extends Controller
         $admin = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
             'is_active' => $validated['is_active'] ?? true,
         ]);

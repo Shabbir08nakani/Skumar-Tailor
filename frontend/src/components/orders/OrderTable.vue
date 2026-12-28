@@ -42,6 +42,8 @@ const columns = computed<Column[]>(() => [
       <select v-model="query.status" class="input max-w-44" aria-label="Filter by status">
         <option value="">All statuses</option>
         <option value="received">Received</option>
+        <option value="cutting">Cutting</option>
+        <option value="stitching">Stitching</option>
         <option value="completed">Completed</option>
         <option value="delivered">Delivered</option>
         <option value="cancelled">Cancelled</option>

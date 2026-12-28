@@ -2,6 +2,9 @@ export interface Admin {
   id: number
   name: string
   email: string
+  phone: string | null
+  last_login_at: string | null
+  created_at: string
   is_active: boolean
   roles: string[]
   permissions: string[]
@@ -81,7 +84,8 @@ export interface Measurement {
   history?: MeasurementVersion[]
 }
 
-export type OrderStatus = 'received' | 'completed' | 'delivered' | 'cancelled'
+export type OrderStatus =
+  'received' | 'cutting' | 'stitching' | 'completed' | 'delivered' | 'cancelled'
 
 export interface UsedCloth {
   id: number
@@ -116,6 +120,7 @@ export interface Payment {
 }
 
 export interface Order {
+  stages?: { status: OrderStatus; at: string; by: string | null }[]
   id: number
   order_number: string
   order_date: string

@@ -3,7 +3,7 @@
 ## Document Status
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
-- **Repository state:** Greenfield; no Laravel or Vue source exists.
+- **Repository state:** `backend/` and `frontend/` hold the built application. The phases below record how it was planned.
 - **Implementation status:** Phases 0 to 8 completed. Open questions and known issues are in PENDING_DECISIONS.md.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
@@ -702,7 +702,7 @@ Implement flexible, historical customer measurements without inventing measureme
 
 ## Features
 
-- Seeder with the provisional shirt and trouser fields.
+- Seeder with the provisional shirt and pant fields.
 - Main Measurements page listing records across customers, with search and sorting.
 - Measurement field management under Settings (Proposed).
 - Create measurement record.
@@ -1162,10 +1162,10 @@ Start only after Phase 8, with separate approval.
 ### Order progress tracking
 
 - [ ] Confirm the real stages with the shop.
-- [ ] Track each order through: received -> cutting -> stitching -> completed -> delivered.
+- [x] Track each order through: received -> cutting -> stitching -> completed -> delivered.
 - [ ] Decide whether to add a trial fitting and alterations step between stitching and completed. Many tailors have one.
 - [ ] Decide whether finishing and ironing needs its own step.
-- [ ] Record who moved each stage and when.
+- [x] Record who moved each stage and when.
 - [ ] Decide whether progress is per order or per garment, for orders with several jodi.
 - [ ] Show progress on the order, and filter the order list by stage.
 

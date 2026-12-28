@@ -10,7 +10,7 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 |---|---|---|---|
 | 1 | Should cloth noted on an order be deducted from stock automatically? | No. It is a record only; stock out is entered in Inventory | |
 | 2 | What is the final list of measurements and units? | Temporary shirt and trouser fields, in inches | |
-| 3 | What are the real stages of an order in the shop? Is there a trial fitting or ironing step? | received, completed, delivered. Detailed progress comes later | |
+| 3 | Is there a trial fitting or ironing step? Should progress be tracked per garment? | received, cutting, stitching, completed, delivered, for the whole order | |
 | 4 | Do groups (companies) need landline numbers? | Yes. A group takes a mobile or a landline with STD code. Customers need a mobile | Done, 2026-12-28 |
 | 5 | What should the theme, logo and colours be? | A new Skumar Tailors logo, with Emerald (default), Indigo, Maroon and Dark themes | To approve |
 
@@ -20,7 +20,7 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 |---|---|---|---|
 | 6 | Staff access | Staff can view and record daily work. They cannot deactivate, cancel orders, void payments, create stock items or adjust stock | |
 | 7 | Mobile numbers | Must start with 6 to 9. `+91`, a leading `0`, spaces and dashes are removed | |
-| 8 | Order items | Items and prices change only while the order is `received` | |
+| 8 | Order items | Items and prices change only while the order is `received`, so not after cutting starts | |
 | 9 | Measurement on orders | Garments with measurement fields (shirt, trouser) need one. Others do not | |
 | 10 | Group orders | A group can be chosen only if the customer is in it | |
 | 11 | Payments | A payment above the balance is refused. Wrong entries are voided, not edited | |
@@ -38,7 +38,7 @@ Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
 - Excel export and reports.
 - GST calculation. The invoice shows the GSTIN if entered, but no tax lines.
 - Sending the invoice to the customer by SMS. In India, business SMS needs DLT registration of the sender and message first.
-- Forgotten-password reset and two-step sign-in.
+- Forgotten-password reset by email, and two-step sign-in. A server command resets passwords.
 - Permanent deletion of a customer who has no history.
 - An audit log screen.
 - Removing the unused PrimeVue packages.

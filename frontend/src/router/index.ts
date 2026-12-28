@@ -34,6 +34,18 @@ const router = createRouter({
           meta: { title: 'Dashboard' },
         },
         {
+          path: 'admins/:id(\\d+)',
+          name: 'admin-detail',
+          component: () => import('@/views/AdminDetailView.vue'),
+          meta: { permission: 'admins.view', title: 'Admin profile' },
+        },
+        {
+          path: 'account',
+          name: 'account',
+          component: () => import('@/views/AccountView.vue'),
+          meta: { title: 'My account' },
+        },
+        {
           path: 'customers',
           name: 'customers',
           component: () => import('@/views/customers/CustomerListView.vue'),

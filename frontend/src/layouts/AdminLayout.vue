@@ -133,7 +133,12 @@ async function logout(): Promise<void> {
             aria-hidden="true"
             >{{ initials }}</span
           >
-          <p class="min-w-0 flex-1 truncate text-sm">{{ auth.admin?.name }}</p>
+          <RouterLink
+            to="/account"
+            class="min-w-0 flex-1 truncate text-sm underline-offset-4 hover:underline"
+            title="My account and password"
+            >{{ auth.admin?.name }}</RouterLink
+          >
           <button
             type="button"
             class="cursor-pointer rounded-control p-2 hover:bg-on-brand/10"

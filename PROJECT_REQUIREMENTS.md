@@ -3,7 +3,7 @@
 ## Document Status
 
 - **Document purpose:** Single source of truth for the initial Skumar-Tailor admin system.
-- **Repository state:** Greenfield repository. It contains `README.md` and no application source or dependency manifest.
+- **Repository state:** `backend/` (Laravel) and `frontend/` (Vue) hold the application. Progress is in DEVELOPMENT_ROADMAP.md.
 - **Authority:** This document records confirmed requests separately from recommendations and open decisions. It does not authorize implementation.
 - **Prepared:** 2026-12-27
 
@@ -661,7 +661,7 @@ These are not implementation requirements in the initial scope:
 - Mobile application using Sanctum personal access tokens.
 - Advanced reporting.
 - Excel export.
-- PDF invoices/reports.
+- PDF reports. (PDF invoices per order are built, see section 14A.)
 - Additional admin roles and granular policies.
 - Organisation-level reporting.
 - Barcode or SKU support.
@@ -679,9 +679,9 @@ These are not implementation requirements in the initial scope:
 - Manufacturing or stitching workflow.
 - Fabric consumption rules.
 - Automatic inventory deduction from orders.
-- Taxes, discounts, or itemized invoices unless separately approved.
+- Taxes and discounts unless separately approved.
 - Refund, cancellation, and accounting rules unless separately specified.
-- Excel/PDF export in the initial prototype.
+- Excel export and PDF reports. (PDF invoices were approved on 2026-12-28.)
 - Advanced analytics and forecasting.
 - Barcode, supplier, purchase, or production modules.
 
@@ -742,8 +742,11 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 
 - **Confirmed:** the final list will be supplied later. Until then, common tailoring measurements may be used.
 - **Proposed** starting fields, all optional, decimal values in inches:
-  - Shirt: length, chest, waist, shoulder, sleeve length, neck, armhole, cuff.
-  - Trouser: length, waist, hip, thigh, knee, bottom, crotch.
+  - Shirt sizes: length, shoulder, chest, stomach, waist, hip, sleeve length, bicep, elbow, cuff, neck, armhole, front width, back width.
+  - Shirt style: fit, sleeve type, collar style, cuff style, front placket, pocket, back style, bottom cut.
+  - Pant sizes: length, inseam, waist, hip, thigh, knee, calf, bottom, crotch.
+  - Pant style: fit, pleats, side pockets, back pockets, waistband, bottom finish.
+- **Confirmed:** shirt and pant are taken in one record, and a customer may have several named records.
 - Fields are seeded data, not database columns, so they can be changed later without a migration. Existing order snapshots must not change.
 
 ### Editing measurements (answers question 4)
@@ -774,7 +777,8 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Proposed** statuses: `received` -> `completed` -> `delivered`. `received` and `completed` can move to `cancelled`. `delivered` covers both collection by the customer and delivery to them.
 - **Proposed:** cancellation records who cancelled (`client` or `shop`), reason, date and admin. Delivery records date and admin, with an optional expected delivery date on the order.
 - **Proposed:** delivery with a balance due is allowed after a warning.
-- **Confirmed:** detailed progress per order (cutting, stitching and so on) is future scope. See DEVELOPMENT_ROADMAP.md, "To do after all phases".
+- **Confirmed:** orders move through `received` -> `cutting` -> `stitching` -> `completed` -> `delivered`, with who and when recorded.
+- **Proposed:** the stage is for the whole order, not each garment. Staff can move back one stage to fix a mistake. Items and prices are fixed once cutting starts. An order can be completed without passing every stage.
 - **Proposed:** cancelled orders are left out of order and item totals. Their payment entries stay in history.
 - **Confirmed:** when an order with an advance or other payment is cancelled, the app asks whether the money was returned. If yes, it records the return; if no, the money is kept.
 - **Proposed:** a return is a `refund` entry with amount (up to the amount paid), date, method and admin. A kept amount needs no extra entry. No money moves through the app.
@@ -809,7 +813,18 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 
 ### Settings
 
-- **Proposed** initial contents: the negative-stock setting, measurement field management, and role and permission management, for Super Admin only. Nothing else is decided.
+- **Proposed** contents: shop details for invoices, the negative-stock setting, measurement field management, and role and permission management, for Super Admin only.
+
+### Frontend libraries
+
+- **Proposed:** PrimeVue, named in sections 4.2, 5.5 and 7.3, is not used. Shared components styled with Tailwind cover the same needs. Its packages are still installed until removal is approved.
+
+### Passwords and group assignment (approved 2026-12-28)
+
+- **Confirmed:** every admin can change their own password, which signs out their other sessions.
+- **Confirmed:** a forgotten password is reset with `php artisan admin:reset-password {email}` on the server. It is audited. This is the separate approval that section 5.2 asks for; there is still no web reset.
+- **Confirmed:** groups can be chosen while registering a customer and changed from the profile.
+- **Confirmed:** every admin has a profile with name, email and phone, and Super Admin can open each user's profile from the admin list.
 
 ### Invoices (confirmed 2026-12-28)
 

@@ -14,7 +14,9 @@ use App\Http\Controllers\Api\V1\MeasurementFieldController;
 use App\Http\Controllers\Api\V1\OrderClothController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordConfirmationController;
+use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +32,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])
         ->middleware('auth:sanctum');
     Route::post('/auth/confirm-password', PasswordConfirmationController::class)
+        ->middleware(['auth:sanctum', 'active', 'throttle:5,1']);
+    Route::patch('/auth/profile', ProfileController::class)
+        ->middleware(['auth:sanctum', 'active', 'throttle:mutations']);
+    Route::post('/auth/password', PasswordController::class)
         ->middleware(['auth:sanctum', 'active', 'throttle:5,1']);
     Route::get('/auth/me', [AuthController::class, 'me'])
         ->middleware(['auth:sanctum', 'active']);
@@ -59,6 +65,7 @@ Route::prefix('v1')->group(function () {
 
         Route::apiResource('orders', OrderController::class)->except(['destroy']);
         Route::get('/orders/{order}/invoice', InvoiceController::class);
+        Route::post('/orders/{order}/stage', [OrderController::class, 'stage']);
         Route::post('/orders/{order}/complete', [OrderController::class, 'complete']);
         Route::post('/orders/{order}/deliver', [OrderController::class, 'deliver']);
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import DataTable from '@/components/ui/DataTable.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import FormField from '@/components/ui/FormField.vue'
@@ -16,6 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { Admin, Column, Role } from '@/types'
 
 const auth = useAuthStore()
+const route = useRoute()
 const toast = useToast()
 const { confirm } = useConfirm()
 const { query, rows, meta, loading, error, load, toggleSort } = useList<Admin>('/api/v1/admins')
@@ -26,6 +28,7 @@ const showForm = ref(false)
 const { values, errors, message, submitting, reset, submit } = useForm(() => ({
   name: '',
   email: '',
+  phone: '',
   password: '',
   password_confirmation: '',
   role: 'Staff',
@@ -34,7 +37,9 @@ const { values, errors, message, submitting, reset, submit } = useForm(() => ({
 const columns: Column[] = [
   { key: 'name', label: 'Name', sortable: true },
   { key: 'email', label: 'Email', sortable: true },
+  { key: 'phone', label: 'Phone' },
   { key: 'roles', label: 'Role' },
+  { key: 'last_login_at', label: 'Last sign-in', sortable: true },
   { key: 'is_active', label: 'Status' },
   { key: 'actions', label: 'Actions' },
 ]
@@ -42,7 +47,16 @@ const title = computed(() => (editing.value ? `Edit ${editing.value.name}` : 'Ne
 
 function open(admin: Admin | null): void {
   editing.value = admin
-  reset(admin ? { name: admin.name, email: admin.email, role: admin.roles[0] ?? 'Staff' } : {})
+  reset(
+    admin
+      ? {
+          name: admin.name,
+          email: admin.email,
+          phone: admin.phone ?? '',
+          role: admin.roles[0] ?? 'Staff',
+        }
+      : {},
+  )
   showForm.value = true
 }
 
@@ -80,6 +94,15 @@ async function setActive(admin: Admin, active: boolean): Promise<void> {
 }
 
 onMounted(async () => {
+  // Arriving from a profile page with Edit.
+  if (route.query.edit) {
+    try {
+      const { data } = await api.get<{ data: Admin }>(`/api/v1/admins/${route.query.edit}`)
+      open(data.data)
+    } catch (thrown) {
+      toast.error(parseError(thrown).message)
+    }
+  }
   if (!auth.isSuperAdmin) return
   try {
     const { data } = await api.get<{ data: Role[] }>('/api/v1/roles')
@@ -107,6 +130,11 @@ onMounted(async () => {
     <FormField label="Email" :error="errors.email">
       <template #default="{ id }"
         ><input :id="id" v-model="values.email" class="input" type="email" required
+      /></template>
+    </FormField>
+    <FormField label="Phone (optional)" :error="errors.phone">
+      <template #default="{ id }"
+        ><input :id="id" v-model="values.phone" class="input" type="tel" maxlength="20"
       /></template>
     </FormField>
     <FormField
@@ -184,6 +212,13 @@ onMounted(async () => {
     empty-text="No administrators found."
     @sort="toggleSort"
   >
+    <template #name="{ row }">
+      <RouterLink class="link" :to="`/admins/${row.id}`">{{ row.name }}</RouterLink>
+    </template>
+    <template #phone="{ row }">{{ row.phone || '-' }}</template>
+    <template #last_login_at="{ row }">{{
+      row.last_login_at ? new Date(row.last_login_at).toLocaleDateString('en-IN') : 'Never'
+    }}</template>
     <template #roles="{ row }">{{ row.roles.join(', ') }}</template>
     <template #is_active="{ row }"><StatusBadge :active="row.is_active" /></template>
     <template #actions="{ row }">

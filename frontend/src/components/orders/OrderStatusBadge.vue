@@ -5,6 +5,8 @@ defineProps<{ value: string }>()
 
 const tones: Record<string, string> = {
   received: 'badge-info',
+  cutting: 'badge-info',
+  stitching: 'badge-info',
   completed: 'badge-warning',
   delivered: 'badge-success',
   cancelled: 'badge-muted',

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -55,6 +56,14 @@ class OrderController extends Controller
     public function update(OrderRequest $request, Order $order): OrderResource
     {
         return $this->orderResponse($this->orders->update($order, $request->validated()));
+    }
+
+    public function stage(Request $request, Order $order): OrderResource
+    {
+        Gate::authorize('update', $order);
+        $data = $request->validate(['stage' => ['required', Rule::in([Order::RECEIVED, Order::CUTTING, Order::STITCHING])]]);
+
+        return $this->orderResponse($this->orders->moveStage($order, $data['stage']));
     }
 
     public function complete(Order $order): OrderResource

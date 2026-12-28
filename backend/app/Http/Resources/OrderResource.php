@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\OrderItem;
 use App\Models\OrderItemCloth;
 use App\Models\OrderItemMeasurement;
+use App\Models\OrderStageChange;
 use App\Models\Payment;
 use App\Support\Quantity;
 use Illuminate\Http\Request;
@@ -48,6 +49,11 @@ class OrderResource extends JsonResource
                     'quantity' => $used->quantity === null ? null : Quantity::display($used->quantity),
                 ]),
                 'measurements' => $item->measurements->map(fn (OrderItemMeasurement $value) => $value->only(['field_code', 'label', 'unit', 'value'])),
+            ])),
+            'stages' => $this->whenLoaded('stageChanges', fn () => $this->stageChanges->map(fn (OrderStageChange $change) => [
+                'status' => $change->status,
+                'at' => $change->created_at,
+                'by' => $change->user?->name,
             ])),
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn (Payment $payment) => [
                 'id' => $payment->id,

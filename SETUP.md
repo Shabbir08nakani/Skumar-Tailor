@@ -111,6 +111,14 @@ Restart both servers afterwards. Also check `backend/.env.example` for new setti
 
 See [DEBUGGING.md](DEBUGGING.md).
 
+## Forgotten password
+
+On the server, in `backend/`:
+
+```bash
+php8.2 artisan admin:reset-password owner@example.com
+```
+
 ## Going live
 
 `php artisan serve` and `npm run dev` are for development only. On the live server:

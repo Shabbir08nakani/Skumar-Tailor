@@ -54,7 +54,14 @@ function choose(record: T): void {
   <div class="max-w-xl">
     <FormField :label="label" :error="error" :hint="hint">
       <template #default="{ id }">
-        <input :id="id" v-model="search" type="search" class="input" autocomplete="off" />
+        <input
+          :id="id"
+          v-model="search"
+          type="search"
+          class="input"
+          autocomplete="off"
+          @keydown.enter.prevent
+        />
       </template>
     </FormField>
 
