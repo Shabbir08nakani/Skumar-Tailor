@@ -4,13 +4,17 @@ import { parseError } from '@/services/errors'
 import type { Paginated } from '@/types'
 
 /** Search, filters, sorting and pagination for any list endpoint. */
-export function useList<T>(url: string, defaultSort = 'name') {
+export function useList<T>(
+  url: string,
+  defaultSort = 'name',
+  defaultDirection: 'asc' | 'desc' = 'asc',
+) {
   const query = reactive({
     search: '',
     status: '',
     role: '',
     sort: defaultSort,
-    direction: 'asc' as 'asc' | 'desc',
+    direction: defaultDirection,
     page: 1,
   })
   const rows = shallowRef<T[]>([])

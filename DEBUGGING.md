@@ -85,6 +85,7 @@ Open the app on `127.0.0.1`, not `localhost`.
 | Network error or CORS error | Check the backend is running and `FRONTEND_URL` matches the address bar |
 | No account to sign in with | `php8.2 artisan db:seed`, then `php8.2 artisan admin:create-super-admin` |
 | `403`, or a menu item is missing | The admin's role lacks that permission. A Super Admin can change it under Roles |
+| Measurement form has no fields | `php8.2 artisan db:seed` |
 | Menu permissions missing after an update | `php8.2 artisan db:seed`, then sign in again |
 | `429 Too Many Requests` | Wait a minute |
 

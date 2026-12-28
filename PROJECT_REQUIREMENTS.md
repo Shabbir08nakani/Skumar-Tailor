@@ -746,6 +746,13 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
   - Trouser: length, waist, hip, thigh, knee, bottom, crotch.
 - Fields are seeded data, not database columns, so they can be changed later without a migration. Existing order snapshots must not change.
 
+### Editing measurements (answers question 4)
+
+- **Confirmed:** a measurement is never locked. A saved measurement is read-only until the admin chooses to edit it.
+- **Confirmed:** if an order has used it, the app says so and asks for confirmation before editing.
+- **Confirmed:** every change keeps the previous version.
+- Order snapshots stay unchanged, as before.
+
 ### Payments (answers questions 8 and 9)
 
 - **Confirmed:** the app does not process payments. Staff only record them. Advance and partial payments are supported.

@@ -75,6 +75,30 @@ const router = createRouter({
           meta: { permission: 'groups.update' },
         },
         {
+          path: 'measurements',
+          name: 'measurements',
+          component: () => import('@/views/measurements/MeasurementListView.vue'),
+          meta: { permission: 'measurements.view' },
+        },
+        {
+          path: 'measurements/:id(\\d+)',
+          name: 'measurement-detail',
+          component: () => import('@/views/measurements/MeasurementDetailView.vue'),
+          meta: { permission: 'measurements.view' },
+        },
+        {
+          path: 'customers/:customerId(\\d+)/measurements/new',
+          name: 'measurement-create',
+          component: () => import('@/views/measurements/MeasurementCreateView.vue'),
+          meta: { permission: 'measurements.create' },
+        },
+        {
+          path: 'settings/measurement-fields',
+          name: 'measurement-fields',
+          component: () => import('@/views/measurements/MeasurementFieldsView.vue'),
+          meta: { superAdmin: true },
+        },
+        {
           path: 'admins',
           name: 'admins',
           component: () => import('@/views/AdminsView.vue'),
@@ -109,7 +133,9 @@ router.beforeEach(async (to) => {
 
   // Roles without the dashboard start on the first page they can use.
   if (to.name === 'home' && !auth.can('dashboard.view')) {
-    const first = (['customers', 'groups'] as const).find((name) => auth.can(`${name}.view`))
+    const first = (['customers', 'groups', 'measurements'] as const).find((name) =>
+      auth.can(`${name}.view`),
+    )
     if (first) return { name: first }
   }
 

@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\GroupCustomerController;
+use App\Http\Controllers\Api\V1\MeasurementController;
+use App\Http\Controllers\Api\V1\MeasurementFieldController;
 use App\Http\Controllers\Api\V1\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +39,13 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('groups', GroupController::class);
         Route::post('/groups/{group}/reactivate', [GroupController::class, 'reactivate']);
         Route::apiResource('groups.customers', GroupCustomerController::class)->only(['index', 'store', 'destroy']);
+
+        Route::apiResource('measurements', MeasurementController::class)->only(['index', 'show', 'update']);
+        Route::get('/customers/{customer}/measurements', [MeasurementController::class, 'forCustomer']);
+        Route::post('/customers/{customer}/measurements', [MeasurementController::class, 'store']);
+        Route::apiResource('measurement-fields', MeasurementFieldController::class)
+            ->only(['index', 'store', 'update'])
+            ->parameters(['measurement-fields' => 'field']);
 
         Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
 

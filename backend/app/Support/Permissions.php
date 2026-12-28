@@ -22,6 +22,9 @@ final class Permissions
         'groups.delete',
         'groups.attach',
         'groups.detach',
+        'measurements.view',
+        'measurements.create',
+        'measurements.update',
     ];
 
     /** Held by Super Admin only, so staff can never raise their own access. */
@@ -31,6 +34,7 @@ final class Permissions
         'admins.update',
         'admins.activate',
         'admins.deactivate',
+        'measurement_fields.manage',
     ];
 
     public const STAFF_DEFAULTS = [
@@ -41,5 +45,8 @@ final class Permissions
         'groups.view',
         'groups.attach',
         'groups.detach',
+        'measurements.view',
+        'measurements.create',
+        'measurements.update',
     ];
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import MeasurementTable from '@/components/measurements/MeasurementTable.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
@@ -15,9 +16,6 @@ const auth = useAuthStore()
 const customer = ref<Customer | null>(null)
 const error = ref('')
 const { setActive } = useActivation('/api/v1/customers', customer, 'customer')
-
-// Each section fills in when its module is built.
-const upcoming = ['Purchase history', 'Measurement history']
 
 async function load(): Promise<void> {
   if (!route.params.id) return
@@ -106,11 +104,22 @@ watch(() => route.params.id, load, { immediate: true })
       <p v-else class="mt-2 text-sm text-slate-500">Not in any group.</p>
     </section>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <section v-for="title in upcoming" :key="title" class="card">
-        <h3 class="font-semibold text-slate-900">{{ title }}</h3>
-        <p class="mt-2 text-sm text-slate-500">Not available yet.</p>
-      </section>
-    </div>
+    <section v-if="auth.can('measurements.view')" class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-lg font-semibold text-slate-900">Measurements</h3>
+        <RouterLink
+          v-if="customer.is_active && auth.can('measurements.create')"
+          class="btn-primary"
+          :to="`/customers/${customer.id}/measurements/new`"
+          >New measurement</RouterLink
+        >
+      </div>
+      <MeasurementTable :key="customer.id" :url="`/api/v1/customers/${customer.id}/measurements`" />
+    </section>
+
+    <section class="card">
+      <h3 class="font-semibold text-slate-900">Purchase history</h3>
+      <p class="mt-2 text-sm text-slate-500">Not available yet.</p>
+    </section>
   </template>
 </template>

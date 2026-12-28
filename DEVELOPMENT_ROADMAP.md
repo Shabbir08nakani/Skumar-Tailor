@@ -4,7 +4,7 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Phases 0 to 4 completed; Phase 5 and later phases have not started.
+- **Implementation status:** Phases 0 to 5 completed; Phase 6 and later phases have not started.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
@@ -772,9 +772,11 @@ Implement flexible, historical customer measurements without inventing measureme
 
 ## Completion Checklist
 
-- [ ] Flexible schema implemented.
-- [ ] History tested.
-- [ ] Field seeder complete.
+- [x] Flexible schema implemented.
+- [x] History tested.
+- [x] Field seeder complete.
+
+Phase 6 must call `MeasurementRecord::markUsed()` when an order takes a measurement, and copy it into the order snapshot.
 
 ---
 
