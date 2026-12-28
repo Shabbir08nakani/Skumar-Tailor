@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ListRequest;
 use App\Http\Requests\StoreAdminRequest;
 use App\Http\Requests\UpdateAdminRequest;
 use App\Http\Resources\AdminResource;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
@@ -19,22 +18,15 @@ class AdminController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(ListRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', User::class);
 
         $admins = User::query()
             ->with('roles')
-            ->when($request->string('search')->toString(), function ($query, $search) {
-                $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            })
-            ->when($request->filled('role'), fn ($query) => $query->role($request->string('role')->toString()))
-            ->when($request->filled('status'), fn ($query) => $query->where('is_active', $request->string('status')->toString() === 'active'))
-            ->orderBy('name')
-            ->paginate(max(5, min($request->integer('per_page', 15), 100)));
+            ->when($request->validated('role'), fn ($query, $role) => $query->role($role))
+            ->when($request->validated('status'), fn ($query, $status) => $query->where('is_active', $status === 'active'))
+            ->listed($request);
 
         return AdminResource::collection($admins);
     }
@@ -63,6 +55,7 @@ class AdminController extends Controller
     public function show(User $admin): AdminResource
     {
         Gate::authorize('view', $admin);
+
         return new AdminResource($admin->load('roles'));
     }
 
@@ -110,6 +103,7 @@ class AdminController extends Controller
     {
         Gate::authorize('activate', $admin);
         $admin->update(['is_active' => true]);
+
         return new AdminResource($admin->load('roles'));
     }
 
@@ -117,6 +111,7 @@ class AdminController extends Controller
     {
         Gate::authorize('deactivate', $admin);
         $admin->update(['is_active' => false]);
+
         return new AdminResource($admin->load('roles'));
     }
 }

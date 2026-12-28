@@ -26,7 +26,7 @@ class StoreAdminRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'confirmed'],
-            'role' => ['required', 'in:Super Admin,Staff'],
+            'role' => ['required', 'exists:roles,name'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

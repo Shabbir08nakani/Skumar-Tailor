@@ -2,9 +2,12 @@
 
 The backend is Laravel (`backend/`, port 8000) and the frontend is Vue with Vite (`frontend/`, port 5173).
 
+If something does not work, see [DEBUGGING.md](DEBUGGING.md).
+
 ## Requirements
 
 - **PHP 8.2.** Use `php8.2`. With PHP 8.5 or 8.6 the installed Laravel version returned a 500 error.
+- PHP extensions: `pdo_mysql`, `mbstring`, `dom`, `curl`, `openssl`
 - Composer
 - Node `^22.18.0` or `>=24.12.0`
 - MySQL
@@ -106,15 +109,22 @@ Restart both servers afterwards. Also check `backend/.env.example` for new setti
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| `Failed to resolve import "..."` in the browser | Run `npm ci` in `frontend/`, then restart with `npm run dev -- --host 127.0.0.1 --port 5173 --force` |
-| 500 error mentioning `create_sid()` | You used `php`. Use `php8.2` |
-| `could not find driver` | `.env` is set to SQLite. Use the MySQL settings above |
-| Database connection refused | Start MySQL and check `DB_PORT` |
-| Login does not stay signed in | Open the app on `127.0.0.1` and check `SANCTUM_STATEFUL_DOMAINS` |
-| Port already in use | Another server is still running. Stop it first |
+See [DEBUGGING.md](DEBUGGING.md).
 
-## Known gap
+## Tests
 
-Backend tests do not run yet: `phpunit.xml` is not in the repository (the root `.gitignore` excludes `backend/phpunit.xml`).
+The backend tests erase their database, so they use a separate one. Create it once and give your database user access:
+
+```sql
+CREATE DATABASE skumar_tailor_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON skumar_tailor_test.* TO 'skumar_tailor'@'localhost';
+```
+
+```bash
+cd backend
+php8.2 artisan test
+
+cd ../frontend
+npm run test:unit -- --run
+npm run build
+```

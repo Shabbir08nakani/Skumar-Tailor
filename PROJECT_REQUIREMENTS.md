@@ -365,7 +365,7 @@ The order snapshot may be represented by `order_measurement_snapshots` and `orde
 
 - Every metric must come from database records.
 - Jodi sold is the sum of approved order jodi quantities.
-- Cancelled order behavior is unconfirmed and must not silently subtract or include figures.
+- Cancelled orders: see section 14A.
 - Stock totals must use active inventory item quantities.
 - Low-stock means quantity is at or below the item's minimum stock threshold.
 - Final dashboard values must be actual database-derived values or clearly represented by a genuine empty state.
@@ -410,7 +410,7 @@ The order snapshot may be represented by `order_measurement_snapshots` and `orde
 
 - Purchase quantities belong only to orders.
 - A customer profile is reusable.
-- Mobile number matching rules must be confirmed for exact country code and whitespace handling.
+- Mobile numbers are 10-digit Indian numbers (see section 14A).
 - Deletion must not destroy historical orders or measurements.
 - Normal customer workflow semantics are deactivation for retained records and hard deletion only for a customer proven to have no dependent business history.
 - The UI must distinguish "Deactivate customer" from "Delete customer" in confirmation dialogs.
@@ -456,7 +456,7 @@ The order snapshot may be represented by `order_measurement_snapshots` and `orde
 
 **Rules:**
 
-- Never invent clothing measurement fields.
+- Do not invent clothing measurement fields, except the provisional list in section 14A.
 - A measurement record can be edited only according to audit policy.
 - Any order measurement snapshot is immutable after order creation unless a new explicit correction creates a versioned snapshot.
 - Field definitions must support text, decimal, integer, and optional unit needs without requiring migrations for each new field.
@@ -532,7 +532,7 @@ The order snapshot may be represented by `order_measurement_snapshots` and `orde
 - Movements are immutable and auditably attributable.
 - Stock adjustments must record the reason, reference, direction, quantity, resulting balance, and responsible admin.
 - Corrections must create new movements rather than modifying prior movement records.
-- Negative stock behavior is open.
+- Negative stock is managed as described in section 14A.
 - No automatic deduction from orders.
 
 ## 7. UI and UX Requirements
@@ -706,7 +706,7 @@ These are not confirmed requirements:
 
 ## 14. Open Business Questions
 
-The following must be answered before or during the affected implementation phase:
+The following must be answered before or during the affected implementation phase. See section 14A for those answered on 2026-12-28:
 
 1. Is a customer allowed to belong to multiple groups?
 2. What is the exact mobile number format, normalization, and country-code rule?
@@ -728,6 +728,56 @@ The following must be answered before or during the affected implementation phas
 18. What reference format or correction reason should be required when a new movement reverses or adjusts an earlier stock movement?
 19. Will users require password reset, session revocation, or MFA?
 20. Is export, audit-log UI, or reporting required in a later phase?
+
+## 14A. Confirmed Decisions (2026-12-28)
+
+Items marked **Confirmed** come from the project owner. Items marked **Proposed** are defaults filling a gap, and need the owner's approval before the affected phase. Where this section conflicts with earlier text, this section applies.
+
+### Mobile numbers (answers question 2)
+
+- **Confirmed:** Indian mobile numbers of 10 digits.
+- **Proposed:** remove spaces, dashes, a `+91` prefix or a leading `0` before saving; require the first digit to be 6 to 9; apply the same rule to the alternate number.
+
+### Measurements (question 3, provisional)
+
+- **Confirmed:** the final list will be supplied later. Until then, common tailoring measurements may be used.
+- **Proposed** starting fields, all optional, decimal values in inches:
+  - Shirt: length, chest, waist, shoulder, sleeve length, neck, armhole, cuff.
+  - Trouser: length, waist, hip, thigh, knee, bottom, crotch.
+- Fields are seeded data, not database columns, so they can be changed later without a migration. Existing order snapshots must not change.
+
+### Payments (answers questions 8 and 9)
+
+- **Confirmed:** the app does not process payments. Staff only record them. Advance and partial payments are supported.
+- **Proposed:** each payment is a separate entry with amount, type (`advance`, `partial`, `final`), date, method (`cash`, `UPI`, `card`, `other`), note and recording admin.
+- **Proposed:** paid = sum of valid entries; remaining = total - paid; payment status is `unpaid`, `partially_paid` or `paid`.
+- **Proposed:** reject payments above the remaining amount. A wrong entry is voided with a reason, not edited or deleted.
+
+### Order status, cancellation and pickup (answers questions 10 and 11 in part)
+
+- **Confirmed:** cancellation is an order status, including cancellation by the client. Pickup must be recorded on the order.
+- **Proposed** statuses: `pending` -> `ready_for_pickup` -> `picked_up`. `pending` and `ready_for_pickup` can move to `cancelled`.
+- **Proposed:** cancellation records who cancelled (`client` or `shop`), reason, date and admin. Pickup records date and admin, with an optional expected pickup date on the order.
+- **Proposed:** pickup with a balance due is allowed after a warning.
+- **Proposed:** cancelled orders are left out of order and jodi totals. Their payment entries stay in history.
+- **Confirmed:** when an order with an advance or other payment is cancelled, the app asks whether the money was returned. If yes, it records the return; if no, the money is kept.
+- **Proposed:** a return is a `refund` entry with amount (up to the amount paid), date, method and admin. A kept amount needs no extra entry. No money moves through the app.
+
+### Negative stock (answers question 16 in part)
+
+- **Confirmed:** negative stock needs to be managed.
+- **Proposed:** block it by default. A setting can allow it, only for Super Admin, with a mandatory reason. Items below zero are highlighted in low-stock alerts.
+
+### Staff roles and permissions (answers question 14)
+
+- **Confirmed:** Staff access is based on roles with permissions.
+- **Proposed:** Super Admin can create staff roles, choose each role's permissions and assign a role to each admin. Super Admin always has every permission and that role cannot be edited.
+- **Proposed** default `Staff` role: dashboard view; view, create and update for customers, measurements and orders, including payment entry; view groups and attach or detach customers; view inventory, stock-in and stock-out.
+- **Proposed** as not included by default: deactivating or deleting records, cancelling orders, voiding payments, stock adjustments, admins, roles and settings.
+
+### Settings
+
+- **Proposed** initial contents: the negative-stock setting, measurement field management, and role and permission management, for Super Admin only. Nothing else is decided.
 
 ## 15. Acceptance Criteria
 

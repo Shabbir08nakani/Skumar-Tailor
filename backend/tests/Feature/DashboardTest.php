@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Database\Schema\Blueprint;
@@ -55,13 +56,13 @@ class DashboardTest extends TestCase
         $this->actingAs($this->staff())
             ->getJson('/api/v1/dashboard/summary')
             ->assertOk()
-            ->assertJsonPath('data.customers.available', false)
-            ->assertJsonPath('data.customers.value', null)
+            ->assertJsonPath('data.customers.value', 0)
+            ->assertJsonPath('data.groups.available', false)
             ->assertJsonPath('data.orders.available', false)
             ->assertJsonPath('data.available_stock.available', false);
 
         $this->actingAs($this->staff())
-            ->getJson('/api/v1/dashboard/recent-customers')
+            ->getJson('/api/v1/dashboard/recent-orders')
             ->assertOk()
             ->assertJsonPath('data.available', false)
             ->assertJsonPath('data.records', []);
@@ -69,12 +70,6 @@ class DashboardTest extends TestCase
 
     public function test_summary_uses_real_customer_group_order_and_jodi_rows(): void
     {
-        Schema::create('customers', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('mobile_number')->nullable();
-            $table->timestamps();
-        });
         Schema::create('groups', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
@@ -84,10 +79,7 @@ class DashboardTest extends TestCase
             $table->unsignedInteger('jodi_quantity');
         });
 
-        DB::table('customers')->insert([
-            ['name' => 'Customer One', 'mobile_number' => '111', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Customer Two', 'mobile_number' => '222', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        Customer::factory()->count(2)->create();
         DB::table('groups')->insert([['name' => 'Group One']]);
         DB::table('orders')->insert([
             ['jodi_quantity' => 3],

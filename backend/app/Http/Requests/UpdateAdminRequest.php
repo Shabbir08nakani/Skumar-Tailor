@@ -26,7 +26,7 @@ class UpdateAdminRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255', 'unique:users,email,'.$this->route('admin')->id],
             'password' => ['sometimes', 'nullable', 'string', 'min:12', 'confirmed'],
-            'role' => ['sometimes', 'required', 'in:Super Admin,Staff'],
+            'role' => ['sometimes', 'required', 'exists:roles,name'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

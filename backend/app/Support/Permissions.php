@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Support;
+
+/** Every permission in one place. Add new modules here; the seeder picks them up. */
+final class Permissions
+{
+    public const SUPER_ADMIN = 'Super Admin';
+
+    public const STAFF = 'Staff';
+
+    /** Can be given to staff roles by a Super Admin. */
+    public const ASSIGNABLE = [
+        'dashboard.view',
+        'customers.view',
+        'customers.create',
+        'customers.update',
+        'customers.delete',
+    ];
+
+    /** Held by Super Admin only, so staff can never raise their own access. */
+    public const RESERVED = [
+        'admins.view',
+        'admins.create',
+        'admins.update',
+        'admins.activate',
+        'admins.deactivate',
+    ];
+
+    public const STAFF_DEFAULTS = [
+        'dashboard.view',
+        'customers.view',
+        'customers.create',
+        'customers.update',
+    ];
+}

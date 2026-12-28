@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\HasListQuery;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -12,7 +13,17 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasListQuery, HasRoles, Notifiable;
+
+    public static function searchable(): array
+    {
+        return ['name', 'email'];
+    }
+
+    public static function sortable(): array
+    {
+        return ['name', 'email', 'created_at'];
+    }
 
     /**
      * The attributes that are mass assignable.

@@ -1,13 +1,6 @@
 import { defineStore } from 'pinia'
 import { api, initializeCsrf } from '@/services/api'
-
-export interface Admin {
-  id: number
-  name: string
-  email: string
-  is_active: boolean
-  roles: string[]
-}
+import type { Admin } from '@/types'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -16,6 +9,9 @@ export const useAuthStore = defineStore('auth', {
   }),
   getters: {
     isAuthenticated: (state) => state.admin !== null,
+    isSuperAdmin: (state) => state.admin?.roles.includes('Super Admin') ?? false,
+    // For showing and hiding controls only. The server enforces every permission.
+    can: (state) => (permission: string) => state.admin?.permissions.includes(permission) ?? false,
   },
   actions: {
     async login(email: string, password: string): Promise<void> {

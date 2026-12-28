@@ -1,91 +1,218 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import DataTable from '@/components/ui/DataTable.vue'
+import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import FormField from '@/components/ui/FormField.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import PaginationBar from '@/components/ui/PaginationBar.vue'
+import StatusBadge from '@/components/ui/StatusBadge.vue'
+import { useConfirm } from '@/composables/useConfirm'
+import { useForm } from '@/composables/useForm'
+import { useList } from '@/composables/useList'
+import { useToast } from '@/composables/useToast'
 import { api } from '@/services/api'
+import { parseError } from '@/services/errors'
+import { useAuthStore } from '@/stores/auth'
+import type { Admin, Column, Role } from '@/types'
 
-interface AdminRow {
-  id: number
-  name: string
-  email: string
-  is_active: boolean
-  roles: string[]
+const auth = useAuthStore()
+const toast = useToast()
+const { confirm } = useConfirm()
+const { query, rows, meta, loading, error, load, toggleSort } = useList<Admin>('/api/v1/admins')
+
+const roleNames = ref<string[]>(['Super Admin', 'Staff'])
+const editing = ref<Admin | null>(null)
+const showForm = ref(false)
+const { values, errors, message, submitting, reset, submit } = useForm(() => ({
+  name: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+  role: 'Staff',
+}))
+
+const columns: Column[] = [
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'email', label: 'Email', sortable: true },
+  { key: 'roles', label: 'Role' },
+  { key: 'is_active', label: 'Status' },
+  { key: 'actions', label: 'Actions' },
+]
+const title = computed(() => (editing.value ? `Edit ${editing.value.name}` : 'New admin'))
+
+function open(admin: Admin | null): void {
+  editing.value = admin
+  reset(admin ? { name: admin.name, email: admin.email, role: admin.roles[0] ?? 'Staff' } : {})
+  showForm.value = true
 }
 
-const admins = ref<AdminRow[]>([])
-const loading = ref(false)
-const error = ref('')
-const form = ref({ name: '', email: '', password: '', password_confirmation: '', role: 'Staff', is_active: true })
-
-async function loadAdmins(): Promise<void> {
-  loading.value = true
-  error.value = ''
-  try {
-    const response = await api.get<{ data: AdminRow[] }>('/api/v1/admins')
-    admins.value = response.data.data
-  } catch {
-    error.value = 'Unable to load administrators.'
-  } finally {
-    loading.value = false
-  }
+async function save(): Promise<void> {
+  await submit(async () => {
+    const target = editing.value
+    const { password, password_confirmation, ...details } = values
+    // A blank password on edit keeps the current one.
+    const body = password || !target ? { ...details, password, password_confirmation } : details
+    if (target) await api.patch(`/api/v1/admins/${target.id}`, body)
+    else await api.post('/api/v1/admins', body)
+    toast.success(target ? 'Admin updated.' : 'Admin created.')
+    showForm.value = false
+    await load()
+  })
 }
 
-async function createAdmin(): Promise<void> {
-  error.value = ''
-  try {
-    await api.post('/api/v1/admins', form.value)
-    form.value = { name: '', email: '', password: '', password_confirmation: '', role: 'Staff', is_active: true }
-    await loadAdmins()
-  } catch {
-    error.value = 'Unable to create administrator. Check the form and password requirements.'
-  }
-}
-
-async function setActive(admin: AdminRow, active: boolean): Promise<void> {
+async function setActive(admin: Admin, active: boolean): Promise<void> {
+  const ok = await confirm({
+    title: active ? 'Activate admin' : 'Deactivate admin',
+    message: active
+      ? `${admin.name} will be able to sign in.`
+      : `${admin.name} will be signed out and unable to sign in.`,
+    confirmLabel: active ? 'Activate' : 'Deactivate',
+    danger: !active,
+  })
+  if (!ok) return
   try {
     await api.post(`/api/v1/admins/${admin.id}/${active ? 'activate' : 'deactivate'}`)
-    await loadAdmins()
-  } catch {
-    error.value = 'Unable to change administrator status.'
+    toast.success(active ? 'Admin activated.' : 'Admin deactivated.')
+    await load()
+  } catch (thrown) {
+    toast.error(parseError(thrown).message)
   }
 }
 
-onMounted(loadAdmins)
+onMounted(async () => {
+  if (!auth.isSuperAdmin) return
+  try {
+    const { data } = await api.get<{ data: Role[] }>('/api/v1/roles')
+    roleNames.value = data.data.map((role) => role.name)
+  } catch (thrown) {
+    toast.error(parseError(thrown).message)
+  }
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 p-8">
-    <div class="mx-auto max-w-5xl">
-      <h1 class="text-2xl font-semibold text-slate-900">Admin Management</h1>
+  <PageHeader title="Admin Management">
+    <button v-if="auth.can('admins.create')" type="button" class="btn-primary" @click="open(null)">
+      New admin
+    </button>
+  </PageHeader>
 
-      <form class="mt-6 grid gap-3 rounded-lg border border-slate-200 bg-white p-5 md:grid-cols-5" @submit.prevent="createAdmin">
-        <input v-model="form.name" placeholder="Name" required class="rounded border border-slate-300 px-3 py-2" />
-        <input v-model="form.email" type="email" placeholder="Email" required class="rounded border border-slate-300 px-3 py-2" />
-        <input v-model="form.password" type="password" minlength="12" placeholder="Password" required class="rounded border border-slate-300 px-3 py-2" />
-        <input v-model="form.password_confirmation" type="password" minlength="12" placeholder="Confirm password" required class="rounded border border-slate-300 px-3 py-2" />
-        <button type="submit" class="rounded bg-slate-900 px-4 py-2 text-sm text-white">Create admin</button>
-      </form>
-
-      <p v-if="error" class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</p>
-
-      <div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table class="w-full text-left text-sm">
-          <thead class="border-b border-slate-200 bg-slate-50">
-            <tr><th class="p-3">Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="admin in admins" :key="admin.id" class="border-b border-slate-100">
-              <td class="p-3">{{ admin.name }}</td>
-              <td>{{ admin.email }}</td>
-              <td>{{ admin.roles.join(', ') }}</td>
-              <td>{{ admin.is_active ? 'Active' : 'Inactive' }}</td>
-              <td>
-                <button v-if="admin.is_active" type="button" class="text-red-600" @click="setActive(admin, false)">Deactivate</button>
-                <button v-else type="button" class="text-green-700" @click="setActive(admin, true)">Activate</button>
-              </td>
-            </tr>
-            <tr v-if="!loading && admins.length === 0"><td colspan="5" class="p-6 text-center text-slate-500">No administrators found.</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <form v-if="showForm" class="card grid gap-4 md:grid-cols-2" @submit.prevent="save">
+    <h3 class="font-semibold text-slate-900 md:col-span-2">{{ title }}</h3>
+    <FormField label="Name" :error="errors.name">
+      <template #default="{ id }"
+        ><input :id="id" v-model="values.name" class="input" required
+      /></template>
+    </FormField>
+    <FormField label="Email" :error="errors.email">
+      <template #default="{ id }"
+        ><input :id="id" v-model="values.email" class="input" type="email" required
+      /></template>
+    </FormField>
+    <FormField
+      label="Password"
+      :error="errors.password"
+      :hint="editing ? 'Leave blank to keep the current password' : 'At least 12 characters'"
+    >
+      <template #default="{ id }"
+        ><input
+          :id="id"
+          v-model="values.password"
+          class="input"
+          type="password"
+          minlength="12"
+          autocomplete="new-password"
+          :required="!editing"
+      /></template>
+    </FormField>
+    <FormField label="Confirm password">
+      <template #default="{ id }"
+        ><input
+          :id="id"
+          v-model="values.password_confirmation"
+          class="input"
+          type="password"
+          autocomplete="new-password"
+          :required="!editing || !!values.password"
+      /></template>
+    </FormField>
+    <FormField label="Role" :error="errors.role">
+      <template #default="{ id }">
+        <select :id="id" v-model="values.role" class="input">
+          <option v-for="name in roleNames" :key="name">{{ name }}</option>
+        </select>
+      </template>
+    </FormField>
+    <ErrorMessage class="md:col-span-2" :message="errors.admin ?? message" />
+    <div class="flex gap-2 md:col-span-2">
+      <button type="submit" class="btn-primary" :disabled="submitting">Save</button>
+      <button type="button" class="btn-secondary" @click="showForm = false">Cancel</button>
     </div>
+  </form>
+
+  <div class="flex flex-wrap gap-3">
+    <input
+      v-model="query.search"
+      type="search"
+      class="input max-w-sm"
+      placeholder="Search name or email"
+      aria-label="Search admins"
+    />
+    <select v-model="query.role" class="input max-w-44" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option v-for="name in roleNames" :key="name">{{ name }}</option>
+    </select>
+    <select v-model="query.status" class="input max-w-44" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
   </div>
+
+  <ErrorMessage :message="error" />
+
+  <DataTable
+    :columns="columns"
+    :rows="rows"
+    :loading="loading"
+    :sort="query.sort"
+    :direction="query.direction"
+    empty-text="No administrators found."
+    @sort="toggleSort"
+  >
+    <template #roles="{ row }">{{ row.roles.join(', ') }}</template>
+    <template #is_active="{ row }"><StatusBadge :active="row.is_active" /></template>
+    <template #actions="{ row }">
+      <div class="flex gap-3">
+        <button v-if="auth.can('admins.update')" type="button" class="link" @click="open(row)">
+          Edit
+        </button>
+        <template v-if="row.id !== auth.admin?.id">
+          <button
+            v-if="row.is_active && auth.can('admins.deactivate')"
+            type="button"
+            class="text-red-600"
+            @click="setActive(row, false)"
+          >
+            Deactivate
+          </button>
+          <button
+            v-else-if="!row.is_active && auth.can('admins.activate')"
+            type="button"
+            class="text-green-700"
+            @click="setActive(row, true)"
+          >
+            Activate
+          </button>
+        </template>
+      </div>
+    </template>
+  </DataTable>
+
+  <PaginationBar
+    :page="meta.current_page"
+    :last-page="meta.last_page"
+    :total="meta.total"
+    @change="query.page = $event"
+  />
 </template>

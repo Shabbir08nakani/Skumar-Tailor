@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\RoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -16,15 +18,21 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])
         ->middleware('auth:sanctum');
     Route::get('/auth/me', [AuthController::class, 'me'])
-        ->middleware('auth:sanctum');
+        ->middleware(['auth:sanctum', 'active']);
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active', 'throttle:mutations'])->group(function () {
         Route::middleware('permission:dashboard.view')->prefix('dashboard')->group(function () {
             Route::get('/summary', [DashboardController::class, 'summary']);
             Route::get('/recent-customers', [DashboardController::class, 'recentCustomers']);
             Route::get('/recent-orders', [DashboardController::class, 'recentOrders']);
             Route::get('/low-stock', [DashboardController::class, 'lowStock']);
         });
+
+        Route::get('/customers/lookup', [CustomerController::class, 'lookup']);
+        Route::apiResource('customers', CustomerController::class);
+        Route::post('/customers/{customer}/reactivate', [CustomerController::class, 'reactivate']);
+
+        Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
 
         Route::apiResource('admins', AdminController::class)
             ->except(['destroy'])

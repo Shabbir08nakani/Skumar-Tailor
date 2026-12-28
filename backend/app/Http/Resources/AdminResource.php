@@ -20,6 +20,7 @@ class AdminResource extends JsonResource
             'email' => $this->email,
             'is_active' => $this->is_active,
             'roles' => $this->getRoleNames()->values(),
+            'permissions' => $this->getAllPermissions()->pluck('name')->values(),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,8 +23,12 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function recentCustomers(): JsonResponse
+    public function recentCustomers(Request $request): JsonResponse
     {
+        if (! $request->user()->can('customers.view')) {
+            return $this->unavailableCollection('You do not have permission to view customers.');
+        }
+
         if (! Schema::hasTable('customers')) {
             return $this->unavailableCollection('Customer data is available after the Customer module is implemented.');
         }
@@ -98,6 +103,7 @@ class DashboardController extends Controller
 
         $columns = array_values(array_filter(
             ['id', $nameColumn, 'item_code', 'available_quantity', 'minimum_stock'],
+            fn (?string $column): bool => $column !== null && Schema::hasColumn('inventory_items', $column),
         ));
 
         $query = DB::table('inventory_items')

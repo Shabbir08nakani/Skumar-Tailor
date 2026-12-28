@@ -1,28 +1,70 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useAuthStore } from '@/stores/auth'
-import HomeView from '../views/HomeView.vue'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    guestOnly?: boolean
+    permission?: string
+    superAdmin?: boolean
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/login',
       name: 'login',
-      component: () => import('../views/LoginView.vue'),
+      component: () => import('@/views/LoginView.vue'),
       meta: { guestOnly: true },
     },
     {
-      path: '/admins',
-      name: 'admins',
-      component: () => import('../views/AdminsView.vue'),
-      meta: { requiresAuth: true, permission: 'admins.view' },
+      path: '/',
+      component: AdminLayout,
+      meta: { requiresAuth: true },
+      children: [
+        { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
+        {
+          path: 'customers',
+          name: 'customers',
+          component: () => import('@/views/customers/CustomerListView.vue'),
+          meta: { permission: 'customers.view' },
+        },
+        {
+          path: 'customers/new',
+          name: 'customer-create',
+          component: () => import('@/views/customers/CustomerFormView.vue'),
+          meta: { permission: 'customers.create' },
+        },
+        {
+          path: 'customers/:id(\\d+)',
+          name: 'customer-detail',
+          component: () => import('@/views/customers/CustomerDetailView.vue'),
+          meta: { permission: 'customers.view' },
+        },
+        {
+          path: 'customers/:id(\\d+)/edit',
+          name: 'customer-edit',
+          component: () => import('@/views/customers/CustomerFormView.vue'),
+          meta: { permission: 'customers.update' },
+        },
+        {
+          path: 'admins',
+          name: 'admins',
+          component: () => import('@/views/AdminsView.vue'),
+          meta: { permission: 'admins.view' },
+        },
+        {
+          path: 'roles',
+          name: 'roles',
+          component: () => import('@/views/RolesView.vue'),
+          meta: { superAdmin: true },
+        },
+      ],
     },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
@@ -41,11 +83,16 @@ router.beforeEach(async (to) => {
     return { name: 'home' }
   }
 
-  if (to.meta.permission === 'admins.view' && !auth.admin?.roles.includes('Super Admin')) {
-    return { name: 'home' }
+  // Roles without the dashboard start on the first page they can use.
+  if (to.name === 'home' && !auth.can('dashboard.view') && auth.can('customers.view')) {
+    return { name: 'customers' }
   }
 
-  return true
+  const denied =
+    (to.meta.permission && !auth.can(to.meta.permission)) ||
+    (to.meta.superAdmin && !auth.isSuperAdmin)
+
+  return denied ? { name: 'home' } : true
 })
 
 export default router

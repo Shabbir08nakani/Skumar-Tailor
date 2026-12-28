@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\Permissions;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -10,32 +11,29 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Safe to run again: it never removes changes made to staff roles.
      */
     public function run(): void
     {
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->forgetCachedPermissions();
 
-        $permissions = [
-            'dashboard.view',
-            'admins.view',
-            'admins.create',
-            'admins.update',
-            'admins.activate',
-            'admins.deactivate',
-        ];
+        $all = [...Permissions::ASSIGNABLE, ...Permissions::RESERVED];
+        $new = [];
 
-        foreach ($permissions as $permission) {
-            Permission::findOrCreate($permission, 'web');
+        foreach ($all as $name) {
+            if (Permission::findOrCreate($name, 'web')->wasRecentlyCreated) {
+                $new[] = $name;
+            }
         }
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $registrar->forgetCachedPermissions();
 
-        $superAdmin = Role::findOrCreate('Super Admin', 'web');
-        $staff = Role::findOrCreate('Staff', 'web');
-        $superAdmin->syncPermissions($permissions);
-        $staff->syncPermissions(['dashboard.view']);
+        Role::findOrCreate(Permissions::SUPER_ADMIN, 'web')->syncPermissions($all);
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $staff = Role::findOrCreate(Permissions::STAFF, 'web');
+        $staff->givePermissionTo(array_intersect(Permissions::STAFF_DEFAULTS, $new));
+
+        $registrar->forgetCachedPermissions();
     }
 }

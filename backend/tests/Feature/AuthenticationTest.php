@@ -14,6 +14,8 @@ class AuthenticationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Sessions are only started for requests coming from the frontend.
+        $this->withHeader('Referer', 'http://127.0.0.1:5173/');
         $this->seed(RolePermissionSeeder::class);
     }
 

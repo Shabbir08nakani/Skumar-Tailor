@@ -4,7 +4,7 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Phases 0, 1, and 2 completed; Phase 3 and later phases have not started.
+- **Implementation status:** Phases 0 to 3 completed; Phase 4 and later phases have not started.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
@@ -22,6 +22,8 @@ Repository inspection
   -> Inventory management
   -> Integration, exports-adjacent polish, security, and testing
 ```
+
+Business decisions dated 2026-12-28 are in section 14A of `PROJECT_REQUIREMENTS.md`. Items marked Proposed there need approval before the affected phase.
 
 ## 2. Recommended Phase Sequence
 
@@ -355,6 +357,20 @@ Create the protected admin shell and the minimum Super Admin/Staff authorization
 
 ---
 
+## Follow-ups Found on 2026-12-28
+
+- [x] Edit admin form.
+- [x] Admin search, status and role filters, pagination and sorting.
+- [x] Confirmation before deactivating.
+- [x] Role list for the admin form (`GET /api/v1/roles` replaces `GET /api/v1/admins/roles`).
+- [x] Permission-based staff roles: screen and APIs to create roles and choose permissions (`GET/POST/PATCH /api/v1/roles`), Super Admin only.
+- [x] Menu and buttons shown according to permissions, not role name. The backend enforces the same permissions.
+- [x] Each later phase adds its permissions and the default Staff access to the seeder, without overwriting changes made to roles.
+- [ ] Password confirmation for sensitive changes.
+- [x] Backend tests runnable (`phpunit.xml.dist`).
+
+---
+
 # Phase 2: Dashboard Foundation
 
 ## Objective
@@ -465,8 +481,17 @@ Implement reusable customer profiles and mobile/name/ID lookup.
 - Profile view and histories.
 - Foundation for later measurement and order modules.
 
+## Prerequisites (shared UI, not yet in the code)
+
+- Shared admin layout with sidebar, used by every protected page.
+- Toast messages, confirmation dialog and common API error display.
+- Shared pagination, filter and sortable table components.
+
 ## Features
 
+- Reactivate a deactivated customer, keeping the same ID and history.
+- Sort the customer list.
+- 10-digit Indian mobile number validation and normalization.
 - Create/edit customer.
 - Search and filters.
 - Customer detail.
@@ -511,6 +536,7 @@ Implement reusable customer profiles and mobile/name/ID lookup.
 - `PATCH /api/v1/customers/{customer}`
 - `DELETE /api/v1/customers/{customer}` - deactivates the customer; never hard-deletes
 - `GET /api/v1/customers/lookup?mobile=...`
+- `POST /api/v1/customers/{customer}/reactivate`
 
 ## Validation and Authorization
 
@@ -523,7 +549,8 @@ Implement reusable customer profiles and mobile/name/ID lookup.
 ## Dependencies
 
 - Phase 1.
-- Mobile format must be confirmed for final validation.
+- Mobile format: 10-digit Indian numbers.
+- Permission-based roles (Phase 1 follow-ups).
 
 ## Testing Requirements
 
@@ -535,6 +562,10 @@ Implement reusable customer profiles and mobile/name/ID lookup.
 - Customer deactivation behavior.
 - DELETE performs deactivation and preserves customer history.
 - Hard deletion is rejected when dependent records exist.
+- Reactivation preserves ID and history.
+- Mobile numbers that are not valid 10-digit Indian numbers are rejected.
+- Sensitive mutations are rate limited.
+- Admin actions record who did them and when.
 
 ## Acceptance Criteria
 
@@ -551,10 +582,14 @@ Implement reusable customer profiles and mobile/name/ID lookup.
 
 ## Completion Checklist
 
-- [ ] Customer migration complete.
-- [ ] CRUD and lookup work.
-- [ ] Duplicate prevention tested.
-- [ ] Profile view complete.
+- [x] Shared layout and UI patterns complete.
+- [x] Reactivation works.
+- [x] Customer migration complete.
+- [x] CRUD and lookup work.
+- [x] Duplicate prevention tested.
+- [x] Profile view complete.
+
+Hard deletion is not implemented: it needs separate approval. Purchase, measurement and group sections on the profile are filled by Phases 4 to 6.
 
 ---
 
@@ -665,11 +700,12 @@ Implement flexible, historical customer measurements without inventing measureme
 
 ## Features
 
-- Measurement field administration only if approved.
+- Seeder with the provisional shirt and trouser fields.
+- Main Measurements page listing records across customers, with search and sorting.
+- Measurement field management under Settings (Proposed).
 - Create measurement record.
 - Edit/view previous records according to policy.
 - Record date and notes.
-- Attach measurement record to an order.
 
 ## Backend Tasks
 
@@ -677,10 +713,6 @@ Implement flexible, historical customer measurements without inventing measureme
 - Implement typed validation service.
 - Add field type/unit support.
 - Implement record snapshot resource.
-- Add order snapshot tables only after order schema is agreed.
-- Prevent historical snapshot mutation.
-- Store field code, field label, value, unit, and data type as snapshot values.
-- Do not join historical snapshots to live field definitions for display or truth.
 - Field definition updates must create or alter future/current records only and must not mutate snapshots.
 
 ## Frontend Tasks
@@ -696,13 +728,11 @@ Implement flexible, historical customer measurements without inventing measureme
 - `measurement_fields`.
 - `measurement_records`.
 - `measurement_values`.
-- `order_measurement_snapshots`.
-- `order_measurement_values`.
-- Snapshot fields: field code, field label, value, unit, data type.
 - Customer and field foreign keys.
 
 ## API Endpoints
 
+- `GET /api/v1/measurements`
 - `GET /api/v1/customers/{customer}/measurements`
 - `POST /api/v1/customers/{customer}/measurements`
 - `GET /api/v1/measurements/{measurement}`
@@ -715,27 +745,21 @@ Implement flexible, historical customer measurements without inventing measureme
 - Measurement view/create/update permissions.
 - Field code/type/unit validation.
 - Required field validation.
-- Snapshot immutability.
 
 ## Dependencies
 
 - Phase 3.
-- Exact measurement fields from the business.
-- Order snapshot design from Phase 6.
+- Provisional fields until the business supplies the final list.
 
 ## Testing Requirements
 
 - Dynamic field validation.
 - Multiple records per customer.
-- Editing current record does not affect old order snapshot.
-- Copy/snapshot is complete.
 - Unsupported types rejected.
-- Changing field label/code/unit/data type leaves existing order snapshots unchanged.
 
 ## Acceptance Criteria
 
-- No invented measurement field exists.
-- Historical order snapshot remains unchanged.
+- Only the provisional or business-supplied fields exist.
 - Measurement history remains traceable.
 
 ## Potential Risks
@@ -748,7 +772,7 @@ Implement flexible, historical customer measurements without inventing measureme
 
 - [ ] Flexible schema implemented.
 - [ ] History tested.
-- [ ] Snapshot behavior tested.
+- [ ] Field seeder complete.
 
 ---
 
@@ -773,6 +797,12 @@ Implement customer/group purchase history and payment status tracking.
 - Optional group selection.
 - Jodi quantity.
 - Total, paid, remaining amounts.
+- Record advance, partial and final payments (entry only, no payment processing).
+- Order statuses: pending, ready for pickup, picked up, cancelled.
+- Cancellation by client or shop, with reason.
+- On cancelling a paid order, ask whether the money was returned; if yes, record a refund entry.
+- Pickup recording, with a warning if a balance is due.
+- Order search, filters and sorting.
 - Status and notes.
 - Order detail/edit.
 - Customer and group purchase history.
@@ -782,7 +812,10 @@ Implement customer/group purchase history and payment status tracking.
 - Create order migration/model/factory.
 - Generate unique order number safely.
 - Implement payment-status domain logic after rules are approved.
-- Attach measurement snapshot.
+- Attach measurement snapshot; store field code, label, value, unit and data type.
+- Prevent snapshot changes, and never read history from live field definitions.
+- Implement status transitions, pickup and cancellation.
+- Add payment entries and voiding; calculate paid, remaining and payment status.
 - Prevent inventory side effects.
 - Implement customer/group history queries.
 
@@ -801,7 +834,9 @@ Implement customer/group purchase history and payment status tracking.
 - `orders`.
 - `order_items` for future or approved clothing type/line support.
 - Order header jodi/amount fields remain unless the confirmed item model supersedes or supplements them.
-- Optional `payments`.
+- `payments`.
+- `order_measurement_snapshots` and `order_measurement_values` (moved from Phase 5).
+- Expected pickup date, pickup and cancellation fields on orders.
 - Customer and optional group foreign keys.
 - Order measurement snapshot relationships.
 - Decimal and integer precision rules.
@@ -813,7 +848,11 @@ Implement customer/group purchase history and payment status tracking.
 - `GET /api/v1/orders/{order}`
 - `POST /api/v1/orders`
 - `PATCH /api/v1/orders/{order}`
-- `DELETE /api/v1/orders/{order}` only if cancellation rules approve
+- `POST /api/v1/orders/{order}/payments`
+- `POST /api/v1/orders/{order}/payments/{payment}/void`
+- `POST /api/v1/orders/{order}/ready`
+- `POST /api/v1/orders/{order}/pickup`
+- `POST /api/v1/orders/{order}/cancel` (orders are cancelled, never deleted)
 - `GET /api/v1/customers/{customer}/orders`
 - `GET /api/v1/groups/{group}/orders`
 
@@ -831,13 +870,16 @@ Implement customer/group purchase history and payment status tracking.
 - Phase 3.
 - Phase 4.
 - Phase 5.
-- Payment, cancellation, and line-item rules.
+- Approval of the proposed payment, status and cancellation rules; line-item rules.
 
 ## Testing Requirements
 
 - Order and unique number generation.
 - Customer/group history.
-- Partial payment if approved.
+- Advance and partial payments; overpayment rejected; voided entries excluded.
+- Cancellation and pickup.
+- Cancellation with money returned and with money kept; refund cannot exceed the amount paid.
+- Editing a current measurement, or a field definition, leaves order snapshots unchanged.
 - Snapshot use.
 - Status transitions.
 - Unauthorized edits.
@@ -860,6 +902,8 @@ Implement customer/group purchase history and payment status tracking.
 
 - [ ] Order CRUD complete.
 - [ ] Payment/status rules tested.
+- [ ] Pickup and cancellation work.
+- [ ] Snapshot behavior tested.
 - [ ] Customer/group histories complete.
 - [ ] No inventory side effects.
 
@@ -909,6 +953,7 @@ Implement auditable inventory items and stock movements with transactional balan
 - Stock movement dialog.
 - Movement history table.
 - Low-stock filter.
+- Settings page with the negative-stock option and role management (Super Admin only).
 
 ## Database Migrations and Relationships
 
@@ -917,7 +962,7 @@ Implement auditable inventory items and stock movements with transactional balan
 - `inventory_movements`.
 - Item-category and movement-user relationships.
 - Balance-after field.
-- Negative-stock setting field only if approved.
+- `settings` storage for the negative-stock option.
 
 ## API Endpoints
 
@@ -931,13 +976,15 @@ Implement auditable inventory items and stock movements with transactional balan
 - `POST /api/v1/inventory-items/{item}/adjust`
 - `GET /api/v1/inventory-items/{item}/movements`
 - `GET /api/v1/inventory/low-stock`
+- `GET /api/v1/settings` and `PATCH /api/v1/settings`
 
 ## Validation and Authorization
 
 - Separate stock-in, stock-out, and adjustment permissions.
 - Positive quantity validation.
 - Unit validation.
-- Negative-stock policy.
+- Negative stock blocked by default; if enabled, Super Admin only with a reason.
+- Items below zero highlighted.
 - Movement reason/reference.
 - Transaction/row lock.
 
@@ -945,7 +992,7 @@ Implement auditable inventory items and stock movements with transactional balan
 
 - Phase 1.
 - Phase 2 dashboard low-stock data.
-- Inventory unit and negative-stock rules.
+- Inventory unit rules and approval of the negative-stock proposal.
 
 ## Testing Requirements
 
@@ -1011,6 +1058,7 @@ Validate the complete system and remove cross-module defects.
 - Add indexes and query result limits.
 - Complete Policies and permission tests.
 - Add audit fields.
+- Verify rate limits, audit data for admin actions and password confirmation for sensitive changes.
 - Verify CORS, CSRF, session, and secure cookie settings.
 - Verify API 401/403/404/422/409 conventions.
 - Review dependency and framework updates.
@@ -1019,6 +1067,8 @@ Validate the complete system and remove cross-module defects.
 ## Frontend Tasks
 
 - Audit responsive layouts.
+- Verify the Settings page and all main menu items.
+- Verify list sorting.
 - Audit keyboard and screen-reader basics.
 - Add route loading and empty states.
 - Verify confirmation dialogs.
