@@ -3,121 +3,56 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\Group;
+use App\Models\InventoryItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Support\Quantity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
     public function summary(): JsonResponse
     {
+        $sold = OrderItem::query()->whereIn('order_id', $this->liveOrders()->select('id'))->sum('quantity');
+
         return response()->json([
             'data' => [
-                'customers' => $this->countMetric('customers'),
-                'groups' => $this->countMetric('groups'),
-                'orders' => ['available' => true, 'value' => $this->liveOrders()->count()],
-                'items_sold' => $this->itemsSoldMetric(),
-                'available_stock' => $this->stockMetric(),
+                'customers' => $this->metric(Customer::count()),
+                'groups' => $this->metric(Group::count()),
+                'orders' => $this->metric($this->liveOrders()->count()),
+                'items_sold' => $this->metric((int) $sold),
+                'available_stock' => $this->metric($this->stockByUnit()),
             ],
         ]);
     }
 
     public function recentCustomers(Request $request): JsonResponse
     {
-        if (! $request->user()->can('customers.view')) {
-            return $this->unavailableCollection('You do not have permission to view customers.');
-        }
-
-        if (! Schema::hasTable('customers')) {
-            return $this->unavailableCollection('Customer data is available after the Customer module is implemented.');
-        }
-
-        $columns = array_values(array_filter(
-            ['id', 'customer_id', 'name', 'mobile_number', 'created_at'],
-            fn (string $column): bool => Schema::hasColumn('customers', $column),
-        ));
-
-        if (! in_array('id', $columns, true)) {
-            return $this->unavailableCollection('The customer table does not yet have the expected identifier.');
-        }
-
-        return response()->json([
-            'data' => [
-                'available' => true,
-                'records' => DB::table('customers')
-                    ->select($columns)
-                    ->orderByDesc(Schema::hasColumn('customers', 'created_at') ? 'created_at' : 'id')
-                    ->limit(5)
-                    ->get(),
-            ],
-        ]);
+        return $this->records($request->user()->can('customers.view'), fn () => Customer::query()
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'customer_id', 'name', 'mobile_number']));
     }
 
     public function recentOrders(Request $request): JsonResponse
     {
-        if (! $request->user()->can('viewAny', Order::class)) {
-            return $this->unavailableCollection('You do not have permission to view orders.');
-        }
-
-        return response()->json([
-            'data' => [
-                'available' => true,
-                'records' => Order::query()
-                    ->latest('id')
-                    ->limit(5)
-                    ->get(['id', 'order_number', 'order_date', 'status', 'total_amount']),
-            ],
-        ]);
+        return $this->records($request->user()->can('viewAny', Order::class), fn () => Order::query()
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'order_number', 'order_date', 'status', 'total_amount']));
     }
 
-    public function lowStock(): JsonResponse
+    public function lowStock(Request $request): JsonResponse
     {
-        if (! Schema::hasTable('inventory_items')) {
-            return $this->unavailableCollection('Stock alerts are available after the Inventory module is implemented.');
-        }
-
-        foreach (['available_quantity', 'minimum_stock'] as $requiredColumn) {
-            if (! Schema::hasColumn('inventory_items', $requiredColumn)) {
-                return $this->unavailableCollection('Inventory quantity and minimum-stock fields are not available yet.');
-            }
-        }
-
-        $nameColumn = Schema::hasColumn('inventory_items', 'name')
-            ? 'name'
-            : (Schema::hasColumn('inventory_items', 'item_name') ? 'item_name' : null);
-
-        $columns = array_values(array_filter(
-            ['id', $nameColumn, 'item_code', 'available_quantity', 'minimum_stock'],
-            fn (?string $column): bool => $column !== null && Schema::hasColumn('inventory_items', $column),
-        ));
-
-        $query = DB::table('inventory_items')
-            ->select($columns)
-            ->whereColumn('available_quantity', '<=', 'minimum_stock');
-
-        if (Schema::hasColumn('inventory_items', 'status')) {
-            $query->where('status', 'active');
-        }
-
-        return response()->json([
-            'data' => [
-                'available' => true,
-                'records' => $query->orderBy('available_quantity')->limit(10)->get(),
-            ],
-        ]);
-    }
-
-    private function countMetric(string $table): array
-    {
-        if (! Schema::hasTable($table)) {
-            return $this->unavailableMetric(ucfirst($table).' data is available after its module is implemented.');
-        }
-
-        return ['available' => true, 'value' => DB::table($table)->count()];
+        return $this->records($request->user()->can('inventory.view'), fn () => InventoryItem::query()
+            ->lowStock()
+            ->orderBy('available_quantity')
+            ->limit(10)
+            ->get(['id', 'name', 'item_code', 'unit', 'available_quantity', 'minimum_stock']));
     }
 
     /** Cancelled orders are left out of every total. */
@@ -126,45 +61,30 @@ class DashboardController extends Controller
         return Order::query()->where('status', '!=', Order::CANCELLED);
     }
 
-    private function itemsSoldMetric(): array
+    /** Metres and pieces cannot be added together, so each unit has its own total. */
+    private function stockByUnit(): string
     {
-        $sold = OrderItem::query()->whereIn('order_id', $this->liveOrders()->select('id'))->sum('quantity');
+        $totals = InventoryItem::query()
+            ->where('is_active', true)
+            ->groupBy('unit')
+            ->orderBy('unit')
+            ->selectRaw('unit, sum(available_quantity) as total')
+            ->pluck('total', 'unit');
 
-        return ['available' => true, 'value' => (int) $sold];
+        return $totals->map(fn ($total, $unit) => Quantity::display($total).' '.$unit)->implode(', ') ?: '0';
     }
 
-    private function stockMetric(): array
+    private function metric(int|string $value): array
     {
-        if (! Schema::hasTable('inventory_items')) {
-            return $this->unavailableMetric('Stock totals are available after the Inventory module is implemented.');
-        }
-
-        if (! Schema::hasColumn('inventory_items', 'available_quantity')) {
-            return $this->unavailableMetric('The available-quantity field is not available yet.');
-        }
-
-        $query = DB::table('inventory_items');
-
-        if (Schema::hasColumn('inventory_items', 'status')) {
-            $query->where('status', 'active');
-        }
-
-        return ['available' => true, 'value' => (float) $query->sum('available_quantity')];
+        return ['available' => true, 'value' => $value];
     }
 
-    private function unavailableMetric(string $reason): array
+    /** A list the admin may not be allowed to see. */
+    private function records(bool $allowed, callable $load): JsonResponse
     {
-        return ['available' => false, 'value' => null, 'reason' => $reason];
-    }
-
-    private function unavailableCollection(string $reason): JsonResponse
-    {
-        return response()->json([
-            'data' => [
-                'available' => false,
-                'records' => [],
-                'reason' => $reason,
-            ],
+        return response()->json(['data' => $allowed
+            ? ['available' => true, 'records' => $load()]
+            : ['available' => false, 'records' => [], 'reason' => 'You do not have permission to view this.'],
         ]);
     }
 }

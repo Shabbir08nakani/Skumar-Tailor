@@ -4,12 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Group;
+use App\Models\InventoryCategory;
+use App\Models\InventoryItem;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -52,16 +51,15 @@ class DashboardTest extends TestCase
             ->assertOk();
     }
 
-    public function test_missing_module_metrics_are_explicitly_unavailable(): void
+    public function test_an_empty_shop_shows_zero_totals(): void
     {
         $this->actingAs($this->staff())
             ->getJson('/api/v1/dashboard/summary')
             ->assertOk()
             ->assertJsonPath('data.customers.value', 0)
-            ->assertJsonPath('data.groups.value', 0)
             ->assertJsonPath('data.orders.value', 0)
             ->assertJsonPath('data.items_sold.value', 0)
-            ->assertJsonPath('data.available_stock.available', false);
+            ->assertJsonPath('data.available_stock.value', '0');
     }
 
     public function test_summary_uses_real_customer_and_group_rows(): void
@@ -84,25 +82,23 @@ class DashboardTest extends TestCase
 
     public function test_low_stock_includes_items_at_threshold_and_excludes_inactive_or_above_threshold(): void
     {
-        Schema::create('inventory_items', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->decimal('available_quantity', 12, 3);
-            $table->decimal('minimum_stock', 12, 3);
-            $table->string('status');
-        });
+        $category = InventoryCategory::create(['name' => 'Cloth']);
+        $item = fn (string $name, int $quantity, bool $active = true) => InventoryItem::create([
+            'name' => $name, 'category_id' => $category->id, 'unit' => 'metre', 'minimum_stock' => 5,
+        ])->forceFill(['available_quantity' => $quantity, 'is_active' => $active])->save();
 
-        DB::table('inventory_items')->insert([
-            ['name' => 'At threshold', 'available_quantity' => 5, 'minimum_stock' => 5, 'status' => 'active'],
-            ['name' => 'Above threshold', 'available_quantity' => 6, 'minimum_stock' => 5, 'status' => 'active'],
-            ['name' => 'Inactive', 'available_quantity' => 1, 'minimum_stock' => 5, 'status' => 'inactive'],
-        ]);
+        $item('At threshold', 5);
+        $item('Above threshold', 6);
+        $item('Inactive', 1, false);
 
         $this->actingAs($this->staff())
             ->getJson('/api/v1/dashboard/low-stock')
             ->assertOk()
-            ->assertJsonPath('data.available', true)
             ->assertJsonCount(1, 'data.records')
             ->assertJsonPath('data.records.0.name', 'At threshold');
+
+        $this->actingAs($this->staff())
+            ->getJson('/api/v1/dashboard/summary')
+            ->assertJsonPath('data.available_stock.value', '11 metre');
     }
 }

@@ -81,7 +81,17 @@ export interface Measurement {
 
 export type OrderStatus = 'received' | 'completed' | 'delivered' | 'cancelled'
 
+export interface UsedCloth {
+  id: number
+  inventory_item_id: number
+  item_code: string
+  name: string
+  unit: string
+  quantity: string | null
+}
+
 export interface OrderItem {
+  cloths: UsedCloth[]
   id: number
   garment: string
   quantity: number
@@ -122,6 +132,31 @@ export interface Order {
   quantity?: number
   items?: OrderItem[]
   payments?: Payment[]
+}
+
+export interface InventoryItem {
+  id: number
+  item_code: string
+  name: string
+  category?: { id: number; name: string }
+  unit: 'metre' | 'piece' | 'box' | 'roll'
+  available_quantity: string
+  minimum_stock: string
+  is_low: boolean
+  description: string | null
+  is_active: boolean
+}
+
+export interface InventoryMovement {
+  id: number
+  type: 'in' | 'out' | 'adjust_in' | 'adjust_out'
+  quantity: string
+  balance_after: string
+  moved_on: string
+  reason: string | null
+  reference: string | null
+  corrects_movement_id: number | null
+  recorded_by: string | null
 }
 
 export interface Paginated<T> {

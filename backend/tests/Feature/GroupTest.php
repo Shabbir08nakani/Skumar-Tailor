@@ -17,18 +17,19 @@ class GroupTest extends TestCase
     {
         $this->actingAsRole('Super Admin');
 
-        $this->postJson('/api/v1/groups', ['name' => 'City School', 'code' => ' cs-01 ', 'contact_number' => '+91 98765 43210'])
+        $group = $this->postJson('/api/v1/groups', ['name' => 'City School', 'code' => ' cs-01 ', 'contact_number' => '+91 98765 43210'])
             ->assertCreated()
-            ->assertJsonPath('data.group_id', 'GRP-000001')
             ->assertJsonPath('data.code', 'CS-01')
             ->assertJsonPath('data.contact_number', '9876543210')
-            ->assertJsonPath('data.customers_count', 0);
+            ->assertJsonPath('data.customers_count', 0)
+            ->json('data');
+        $this->assertSame(sprintf('GRP-%06d', $group['id']), $group['group_id']);
 
         $this->postJson('/api/v1/groups', ['name' => 'Other', 'code' => 'cs-01'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('code');
 
-        $this->patchJson('/api/v1/groups/1', ['name' => 'City High School', 'code' => 'CS-01'])->assertOk();
+        $this->patchJson("/api/v1/groups/{$group['id']}", ['name' => 'City High School', 'code' => 'CS-01'])->assertOk();
     }
 
     public function test_staff_cannot_create_or_deactivate_groups_by_default(): void

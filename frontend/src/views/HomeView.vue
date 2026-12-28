@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { formatMoney } from '@/utils/format'
 
 const auth = useAuthStore()
-type Metric = { available: boolean; value: number | null; reason?: string }
+type Metric = { available: boolean; value: number | string; reason?: string }
 type RecordCollection = { available: boolean; records: Record<string, unknown>[]; reason?: string }
 
 const metrics = ref<Record<string, Metric> | null>(null)
@@ -54,9 +54,9 @@ async function loadDashboard(): Promise<void> {
 }
 
 function displayMetric(metric: Metric): string {
-  return metric.available && metric.value !== null
-    ? new Intl.NumberFormat().format(metric.value)
-    : 'Not available yet'
+  return typeof metric.value === 'number'
+    ? new Intl.NumberFormat('en-IN').format(metric.value)
+    : String(metric.value)
 }
 
 function recordTo(record: Record<string, unknown>, section: string): string {
@@ -152,8 +152,13 @@ onMounted(loadDashboard)
           :key="String(record.id)"
           class="flex justify-between gap-4 py-3 text-sm"
         >
-          <span>{{ recordLabel(record) }}</span>
-          <span>{{ record.available_quantity }} / minimum {{ record.minimum_stock }}</span>
+          <RouterLink class="link" :to="recordTo(record, 'inventory')"
+            >{{ recordLabel(record) }} ({{ record.item_code }})</RouterLink
+          >
+          <span
+            >{{ Number(record.available_quantity) }} {{ record.unit }} · minimum
+            {{ Number(record.minimum_stock) }}</span
+          >
         </li>
       </ul>
     </article>

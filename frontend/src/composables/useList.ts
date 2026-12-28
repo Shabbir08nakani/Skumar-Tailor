@@ -14,6 +14,8 @@ export function useList<T>(
     status: '',
     role: '',
     payment_status: '',
+    category_id: '',
+    low_stock: '',
     sort: defaultSort,
     direction: defaultDirection,
     page: 1,
@@ -50,14 +52,7 @@ export function useList<T>(
 
   // Changing what is listed goes back to page one.
   watch(
-    () => [
-      query.search,
-      query.status,
-      query.role,
-      query.payment_status,
-      query.sort,
-      query.direction,
-    ],
+    () => JSON.stringify({ ...query, page: 0 }),
     () => {
       clearTimeout(timer)
       timer = setTimeout(() => {

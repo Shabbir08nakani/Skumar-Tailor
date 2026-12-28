@@ -789,6 +789,17 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Confirmed:** negative stock needs to be managed.
 - **Proposed:** block it by default. A setting can allow it, only for Super Admin, with a mandatory reason. Items below zero are highlighted in low-stock alerts.
 
+### Inventory (answers questions 15, 17 and 18 in part)
+
+- **Confirmed:** cloth is counted in metres and each cloth has its own number.
+- **Proposed:** the number can be typed by the shop or generated (`ITM-000001`). Other units are piece, box and roll. Metres allow 2 decimals; the rest are whole numbers.
+- **Proposed:** stock out and adjustments need a reason; stock in does not. The reference is free text. A correction links to the entry it corrects.
+
+### Cloth on an order
+
+- **Confirmed:** staff may note which cloth each order item was made from. It is optional and can be done at any stage, including after delivery.
+- **Proposed:** this is a record only. The amount used is optional and stock is not reduced.
+
 ### Staff roles and permissions (answers question 14)
 
 - **Confirmed:** Staff access is based on roles with permissions.

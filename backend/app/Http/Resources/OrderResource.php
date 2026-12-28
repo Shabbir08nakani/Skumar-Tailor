@@ -3,8 +3,10 @@
 namespace App\Http\Resources;
 
 use App\Models\OrderItem;
+use App\Models\OrderItemCloth;
 use App\Models\OrderItemMeasurement;
 use App\Models\Payment;
+use App\Support\Quantity;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +39,14 @@ class OrderResource extends JsonResource
                 'unit_price' => $item->unit_price,
                 'measurement_record_id' => $item->measurement_record_id,
                 'measured_on' => $item->measurements->first()?->measured_on->toDateString(),
+                'cloths' => $item->cloths->map(fn (OrderItemCloth $used) => [
+                    'id' => $used->id,
+                    'inventory_item_id' => $used->inventory_item_id,
+                    'item_code' => $used->cloth->item_code,
+                    'name' => $used->cloth->name,
+                    'unit' => $used->cloth->unit,
+                    'quantity' => $used->quantity === null ? null : Quantity::display($used->quantity),
+                ]),
                 'measurements' => $item->measurements->map(fn (OrderItemMeasurement $value) => $value->only(['field_code', 'label', 'unit', 'value'])),
             ])),
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn (Payment $payment) => [

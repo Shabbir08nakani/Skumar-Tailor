@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Group;
+use App\Models\InventoryCategory;
+use App\Models\InventoryItem;
 use App\Models\MeasurementField;
 use App\Models\Order;
 use Database\Seeders\MeasurementFieldSeeder;
@@ -65,7 +67,7 @@ class OrderTest extends TestCase
     {
         $order = $this->order(['advance' => ['amount' => '1000', 'method' => 'upi']]);
 
-        $this->assertSame('ORD-000001', $order['order_number']);
+        $this->assertSame(sprintf('ORD-%06d', $order['id']), $order['order_number']);
         $this->assertSame('2701.00', $order['total_amount']);
         $this->assertSame('1000.00', $order['paid_amount']);
         $this->assertSame('1701.00', $order['balance']);
@@ -73,7 +75,7 @@ class OrderTest extends TestCase
         $this->assertSame(['chest'], array_map('strtolower', array_column($order['items'][0]['measurements'], 'label')));
         $this->assertSame('32', $order['items'][1]['measurements'][0]['value']);
         $this->getJson("/api/v1/measurements/{$this->measurement}")->assertJsonPath('data.is_used', true);
-        $this->getJson('/api/v1/orders?search=ORD-000001')->assertJsonPath('data.0.quantity', 5);
+        $this->getJson("/api/v1/orders?search={$order['order_number']}")->assertJsonPath('data.0.quantity', 5);
         $this->getJson("/api/v1/customers/{$this->customer->id}/orders")->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/dashboard/summary')->assertJsonPath('data.items_sold.value', 5);
     }
@@ -196,5 +198,32 @@ class OrderTest extends TestCase
         $group->customers()->attach($this->customer->id);
         $this->order(['group_id' => $group->id]);
         $this->getJson("/api/v1/groups/{$group->id}/orders")->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_cloth_can_be_attached_at_any_stage_without_touching_stock(): void
+    {
+        $category = InventoryCategory::create(['name' => 'Cloth']);
+        $cloth = InventoryItem::create(['item_code' => 'CL-1', 'name' => 'Blue', 'category_id' => $category->id, 'unit' => 'metre']);
+        $order = $this->order();
+        $url = "/api/v1/orders/{$order['id']}/items/{$order['items'][0]['id']}/cloths";
+
+        $this->postJson("/api/v1/orders/{$order['id']}/complete")->assertOk();
+        $this->postJson("/api/v1/orders/{$order['id']}/deliver")->assertOk();
+
+        $used = $this->postJson($url, ['inventory_item_id' => $cloth->id, 'quantity' => '2.5'])
+            ->assertOk()
+            ->assertJsonPath('data.items.0.cloths.0.item_code', 'CL-1')
+            ->assertJsonPath('data.items.0.cloths.0.quantity', '2.5')
+            ->json('data.items.0.cloths.0.id');
+        $this->postJson($url, ['inventory_item_id' => $cloth->id])->assertStatus(409);
+        $this->assertSame('0.000', $cloth->fresh()->available_quantity);
+        $this->assertDatabaseCount('inventory_movements', 0);
+
+        // An item of another order cannot be reached through this one.
+        $other = $this->order();
+        $this->deleteJson("/api/v1/orders/{$other['id']}/items/{$order['items'][0]['id']}/cloths/$used")->assertNotFound();
+
+        $this->deleteJson("$url/$used")->assertOk()->assertJsonCount(0, 'data.items.0.cloths');
+        $this->postJson($url, ['inventory_item_id' => $cloth->id])->assertOk()->assertJsonPath('data.items.0.cloths.0.quantity', null);
     }
 }

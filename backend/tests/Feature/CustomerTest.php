@@ -21,10 +21,11 @@ class CustomerTest extends TestCase
     {
         $staff = $this->actingAsRole('Staff');
 
-        $this->postJson('/api/v1/customers', $this->payload(['mobile_number' => '+91 98765-43210']))
+        $customer = $this->postJson('/api/v1/customers', $this->payload(['mobile_number' => '+91 98765-43210']))
             ->assertCreated()
             ->assertJsonPath('data.mobile_number', '9876543210')
-            ->assertJsonPath('data.customer_id', 'CUS-000001');
+            ->json('data');
+        $this->assertSame(sprintf('CUS-%06d', $customer['id']), $customer['customer_id']);
 
         $this->assertDatabaseHas('customers', ['created_by' => $staff->id, 'updated_by' => $staff->id]);
     }

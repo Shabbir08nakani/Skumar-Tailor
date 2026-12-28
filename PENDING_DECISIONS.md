@@ -1,0 +1,40 @@
+# Pending decisions and changes
+
+Questions still open, and the defaults the app uses until they are answered.
+To change one, write the answer in the last column, or say which number to change.
+Confirmed answers are in PROJECT_REQUIREMENTS.md, section 14A.
+
+## Questions waiting for an answer
+
+| # | Question | What the app does now | Answer |
+|---|---|---|---|
+| 1 | Should cloth noted on an order be deducted from stock automatically? | No. It is a record only; stock out is entered in Inventory | |
+| 2 | What is the final list of measurements and units? | Temporary shirt and trouser fields, in inches | |
+| 3 | What are the real stages of an order in the shop? Is there a trial fitting or ironing step? | received, completed, delivered. Detailed progress comes later | |
+| 4 | Do groups (companies) need landline numbers? | Only 10-digit mobile numbers are accepted | |
+| 5 | What should the theme, logo and colours be? | Minimalist off-white and green, no logo | |
+
+## Defaults to approve or change
+
+| # | Area | Current behaviour | Change to |
+|---|---|---|---|
+| 6 | Staff access | Staff can view and record daily work. They cannot deactivate, cancel orders, void payments, create stock items or adjust stock | |
+| 7 | Mobile numbers | Must start with 6 to 9. `+91`, a leading `0`, spaces and dashes are removed | |
+| 8 | Order items | Items and prices change only while the order is `received` | |
+| 9 | Measurement on orders | Garments with measurement fields (shirt, trouser) need one. Others do not | |
+| 10 | Group orders | A group can be chosen only if the customer is in it | |
+| 11 | Payments | A payment above the balance is refused. Wrong entries are voided, not edited | |
+| 12 | Delivery | Allowed with money still due, after a warning | |
+| 13 | Deleting | Customers, groups and stock items are deactivated, never deleted | |
+| 14 | Negative stock | Blocked. A setting allows it for Super Admin, with a reason | |
+| 15 | Stock reasons | Needed for stock out and adjustments, optional for stock in. Free text | |
+| 16 | Stock units | Metre (2 decimals), piece, box, roll (whole numbers) | |
+
+## Not decided, and not built
+
+- Discounts and taxes.
+- Printed bills, PDF or Excel export, and reports.
+- Forgotten-password reset and two-step sign-in.
+- Permanent deletion of a customer who has no history.
+- An audit log screen.
+- Removing the unused PrimeVue packages.

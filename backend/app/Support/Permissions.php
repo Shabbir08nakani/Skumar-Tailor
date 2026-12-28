@@ -30,6 +30,13 @@ final class Permissions
         'orders.update',
         'orders.cancel',
         'orders.void',
+        'inventory.view',
+        'inventory.create',
+        'inventory.update',
+        'inventory.delete',
+        'inventory.stock_in',
+        'inventory.stock_out',
+        'inventory.adjust',
     ];
 
     /** Held by Super Admin only, so staff can never raise their own access. */
@@ -40,6 +47,7 @@ final class Permissions
         'admins.activate',
         'admins.deactivate',
         'measurement_fields.manage',
+        'settings.manage',
     ];
 
     public const STAFF_DEFAULTS = [
@@ -56,5 +64,8 @@ final class Permissions
         'orders.view',
         'orders.create',
         'orders.update',
+        'inventory.view',
+        'inventory.stock_in',
+        'inventory.stock_out',
     ];
 }

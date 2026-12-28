@@ -16,6 +16,12 @@ class OrderItem extends Model
         return ['quantity' => 'integer', 'unit_price' => 'decimal:2'];
     }
 
+    /** @return HasMany<OrderItemCloth, $this> */
+    public function cloths(): HasMany
+    {
+        return $this->hasMany(OrderItemCloth::class)->orderBy('id');
+    }
+
     /** The current copy of the measurement. */
     public function measurements(): HasMany
     {

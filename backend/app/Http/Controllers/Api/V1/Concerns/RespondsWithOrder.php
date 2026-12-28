@@ -9,6 +9,6 @@ trait RespondsWithOrder
 {
     protected function orderResponse(Order $order): OrderResource
     {
-        return new OrderResource($order->load(['customer', 'group', 'items.measurements', 'payments.recorder']));
+        return new OrderResource($order->load(['customer', 'group', 'items.measurements', 'items.cloths.cloth', 'payments.recorder']));
     }
 }

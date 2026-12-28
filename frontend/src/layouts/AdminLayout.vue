@@ -16,9 +16,9 @@ const links = computed(() =>
     { to: '/groups', label: 'Groups', show: auth.can('groups.view') },
     { to: '/orders', label: 'Orders', show: auth.can('orders.view') },
     { to: '/measurements', label: 'Measurements', show: auth.can('measurements.view') },
+    { to: '/inventory', label: 'Inventory', show: auth.can('inventory.view') },
     { to: '/admins', label: 'Admin Management', show: auth.can('admins.view') },
-    { to: '/roles', label: 'Staff Roles', show: auth.isSuperAdmin },
-    { to: '/settings/measurement-fields', label: 'Measurement Fields', show: auth.isSuperAdmin },
+    { to: '/settings', label: 'Settings', show: auth.isSuperAdmin },
   ].filter((link) => link.show),
 )
 

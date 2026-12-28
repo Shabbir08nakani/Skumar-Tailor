@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import OrderCancelForm from '@/components/orders/OrderCancelForm.vue'
+import OrderItemCloths from '@/components/orders/OrderItemCloths.vue'
 import OrderPayments from '@/components/orders/OrderPayments.vue'
 import OrderStatusBadge from '@/components/orders/OrderStatusBadge.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
@@ -189,6 +190,7 @@ watch(() => route.params.id, load, { immediate: true })
             {{ value.label }} {{ value.value }} {{ value.unit }}
           </span>
         </p>
+        <OrderItemCloths :order-id="order.id" :item="item" @changed="order = $event" />
         <RouterLink
           v-if="item.measurement_record_id && auth.can('measurements.view')"
           class="link text-xs"

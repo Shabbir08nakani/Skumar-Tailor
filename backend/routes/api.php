@@ -6,11 +6,15 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\GroupCustomerController;
+use App\Http\Controllers\Api\V1\InventoryCategoryController;
+use App\Http\Controllers\Api\V1\InventoryItemController;
 use App\Http\Controllers\Api\V1\MeasurementController;
 use App\Http\Controllers\Api\V1\MeasurementFieldController;
+use App\Http\Controllers\Api\V1\OrderClothController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -55,8 +59,23 @@ Route::prefix('v1')->group(function () {
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
         Route::post('/orders/{order}/payments', [PaymentController::class, 'store']);
         Route::post('/orders/{order}/payments/{payment}/void', [PaymentController::class, 'void'])->scopeBindings();
+        Route::post('/orders/{order}/items/{item}/cloths', [OrderClothController::class, 'store'])->scopeBindings();
+        Route::delete('/orders/{order}/items/{item}/cloths/{cloth}', [OrderClothController::class, 'destroy'])->scopeBindings();
         Route::get('/customers/{customer}/orders', [OrderController::class, 'forCustomer']);
         Route::get('/groups/{group}/orders', [OrderController::class, 'forGroup']);
+
+        Route::apiResource('inventory-items', InventoryItemController::class)->parameters(['inventory-items' => 'item']);
+        Route::post('/inventory-items/{item}/reactivate', [InventoryItemController::class, 'reactivate']);
+        Route::post('/inventory-items/{item}/stock-in', [InventoryItemController::class, 'move']);
+        Route::post('/inventory-items/{item}/stock-out', [InventoryItemController::class, 'move']);
+        Route::post('/inventory-items/{item}/adjust', [InventoryItemController::class, 'move']);
+        Route::get('/inventory-items/{item}/movements', [InventoryItemController::class, 'movements']);
+        Route::apiResource('inventory-categories', InventoryCategoryController::class)->only(['index', 'store']);
+
+        Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('/settings', [SettingController::class, 'show']);
+            Route::patch('/settings', [SettingController::class, 'update']);
+        });
 
         Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
 
