@@ -2,14 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesMobiles;
 use App\Models\Customer;
-use App\Support\MobileNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
 /** Create and update. Duplicate mobiles are reported by CustomerService as a 409. */
 class CustomerRequest extends FormRequest
 {
+    use NormalizesMobiles;
+
     public function authorize(): bool
     {
         $customer = $this->route('customer');
@@ -21,17 +23,13 @@ class CustomerRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['mobile_number', 'alternate_mobile_number'] as $field) {
-            if ($this->has($field) && is_string($this->input($field))) {
-                $this->merge([$field => MobileNumber::normalize($this->input($field))]);
-            }
-        }
+        $this->normalizeMobiles('mobile_number', 'alternate_mobile_number');
     }
 
     public function rules(): array
     {
         $presence = $this->route('customer') ? 'sometimes' : 'required';
-        $mobile = 'regex:'.MobileNumber::PATTERN;
+        $mobile = $this->mobileRule();
 
         return [
             'name' => [$presence, 'required', 'string', 'max:255'],
@@ -44,9 +42,6 @@ class CustomerRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
-            'mobile_number.regex' => 'Enter a valid 10-digit Indian mobile number.',
-            'alternate_mobile_number.regex' => 'Enter a valid 10-digit Indian mobile number.',
-        ];
+        return $this->mobileMessages('mobile_number', 'alternate_mobile_number');
     }
 }

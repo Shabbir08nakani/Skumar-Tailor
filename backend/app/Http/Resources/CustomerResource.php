@@ -18,6 +18,9 @@ class CustomerResource extends JsonResource
             'address' => $this->address,
             'notes' => $this->notes,
             'is_active' => $this->is_active,
+            'groups' => $this->whenLoaded('groups', fn () => $this->groups
+                ->map(fn ($group) => $group->only(['id', 'name', 'code']))
+                ->values()),
             'deactivated_at' => $this->deactivated_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

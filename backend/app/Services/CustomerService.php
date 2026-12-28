@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Customer;
-use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +11,9 @@ class CustomerService
 {
     public function save(Customer $customer, array $data): Customer
     {
-        abort_if($customer->exists && ! $customer->is_active, 409, 'Reactivate this customer before making changes.');
+        if ($customer->exists) {
+            $customer->assertActive('Reactivate this customer before making changes.');
+        }
 
         $customer->fill($data);
         $this->rejectDuplicate($customer);
@@ -25,17 +26,6 @@ class CustomerService
 
             throw $exception;
         }
-
-        return $customer;
-    }
-
-    public function setActive(Customer $customer, bool $active, User $by): Customer
-    {
-        $customer->forceFill([
-            'is_active' => $active,
-            'deactivated_at' => $active ? null : now(),
-            'deactivated_by' => $active ? null : $by->id,
-        ])->save();
 
         return $customer;
     }

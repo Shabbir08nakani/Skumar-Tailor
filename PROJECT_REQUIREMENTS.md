@@ -228,7 +228,7 @@ Exact Staff permissions remain configurable and must be approved before implemen
 
 - Customer `1:N` orders.
 - Customer `1:N` measurement records.
-- Customer/group membership is many-to-many unless the open business question is resolved.
+- Customer/group membership is many-to-many (confirmed, section 14A).
 - Order `N:1` customer.
 - Order `N:1` optional group.
 - Order `1:N` payments if payment history is implemented.
@@ -439,7 +439,7 @@ The order snapshot may be represented by `order_measurement_snapshots` and `orde
 - Search within a group.
 - Prevent duplicate group codes.
 
-**Open cardinality:** The preferred initial design is many-to-many customer/group membership, with an attach/detach pivot. It is not confirmed whether a customer may belong to multiple groups.
+**Cardinality (confirmed):** a customer may belong to more than one group. Membership uses an attach/detach pivot.
 
 ## 6.5 Measurement Management
 
@@ -753,15 +753,21 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Proposed:** paid = sum of valid entries; remaining = total - paid; payment status is `unpaid`, `partially_paid` or `paid`.
 - **Proposed:** reject payments above the remaining amount. A wrong entry is voided with a reason, not edited or deleted.
 
-### Order status, cancellation and pickup (answers questions 10 and 11 in part)
+### Order status, cancellation and delivery (answers questions 10 and 11 in part)
 
-- **Confirmed:** cancellation is an order status, including cancellation by the client. Pickup must be recorded on the order.
-- **Proposed** statuses: `pending` -> `ready_for_pickup` -> `picked_up`. `pending` and `ready_for_pickup` can move to `cancelled`.
-- **Proposed:** cancellation records who cancelled (`client` or `shop`), reason, date and admin. Pickup records date and admin, with an optional expected pickup date on the order.
-- **Proposed:** pickup with a balance due is allowed after a warning.
+- **Confirmed:** cancellation is an order status, including cancellation by the client. Delivery to the customer must be marked on the order.
+- **Proposed** statuses: `received` -> `completed` -> `delivered`. `received` and `completed` can move to `cancelled`. `delivered` covers both collection by the customer and delivery to them.
+- **Proposed:** cancellation records who cancelled (`client` or `shop`), reason, date and admin. Delivery records date and admin, with an optional expected delivery date on the order.
+- **Proposed:** delivery with a balance due is allowed after a warning.
+- **Confirmed:** detailed progress per order (cutting, stitching and so on) is future scope. See DEVELOPMENT_ROADMAP.md, "To do after all phases".
 - **Proposed:** cancelled orders are left out of order and jodi totals. Their payment entries stay in history.
 - **Confirmed:** when an order with an advance or other payment is cancelled, the app asks whether the money was returned. If yes, it records the return; if no, the money is kept.
 - **Proposed:** a return is a `refund` entry with amount (up to the amount paid), date, method and admin. A kept amount needs no extra entry. No money moves through the app.
+
+### Groups (answers question 1)
+
+- **Confirmed:** a customer may belong to more than one group.
+- **Proposed:** a group is deactivated, not deleted, and keeps its members. Its contact number follows the mobile rule above.
 
 ### Negative stock (answers question 16 in part)
 

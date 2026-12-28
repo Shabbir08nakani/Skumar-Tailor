@@ -24,6 +24,21 @@ export interface Customer {
   address: string
   notes: string | null
   is_active: boolean
+  groups?: Pick<Group, 'id' | 'name' | 'code'>[]
+  created_at: string
+}
+
+export interface Group {
+  id: number
+  group_id: string
+  name: string
+  code: string
+  description: string | null
+  contact_person: string | null
+  contact_number: string | null
+  address: string | null
+  is_active: boolean
+  customers_count: number
   created_at: string
 }
 

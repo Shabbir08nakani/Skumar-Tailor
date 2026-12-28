@@ -3,30 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
-use App\Models\User;
-use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\ActsAsRole;
 use Tests\TestCase;
 
 class CustomerTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->seed(RolePermissionSeeder::class);
-    }
-
-    private function actingAsRole(string $role): User
-    {
-        $user = User::factory()->create();
-        $user->assignRole($role);
-        $this->actingAs($user);
-
-        return $user;
-    }
+    use ActsAsRole, RefreshDatabase;
 
     private function payload(array $overrides = []): array
     {

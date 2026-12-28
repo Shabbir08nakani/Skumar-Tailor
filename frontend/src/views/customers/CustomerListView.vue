@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import DataTable from '@/components/ui/DataTable.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
@@ -12,13 +13,14 @@ import type { Column, Customer } from '@/types'
 const auth = useAuthStore()
 const { query, rows, meta, loading, error, toggleSort } = useList<Customer>('/api/v1/customers')
 
-const columns: Column[] = [
+const columns = computed<Column[]>(() => [
   { key: 'customer_id', label: 'Customer ID', sortable: true },
   { key: 'name', label: 'Name', sortable: true },
   { key: 'mobile_number', label: 'Mobile' },
+  ...(auth.can('groups.view') ? [{ key: 'groups', label: 'Groups' }] : []),
   { key: 'is_active', label: 'Status' },
   { key: 'created_at', label: 'Added', sortable: true },
-]
+])
 </script>
 
 <template>
@@ -57,6 +59,9 @@ const columns: Column[] = [
     <template #name="{ row }">
       <RouterLink class="link" :to="`/customers/${row.id}`">{{ row.name }}</RouterLink>
     </template>
+    <template #groups="{ row }">{{
+      row.groups?.map((group) => group.code).join(', ') || '-'
+    }}</template>
     <template #is_active="{ row }"><StatusBadge :active="row.is_active" /></template>
     <template #created_at="{ row }">{{
       new Date(row.created_at).toLocaleDateString('en-IN')

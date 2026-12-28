@@ -4,8 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
-import { useConfirm } from '@/composables/useConfirm'
-import { useToast } from '@/composables/useToast'
+import { useActivation } from '@/composables/useActivation'
 import { api } from '@/services/api'
 import { parseError } from '@/services/errors'
 import { useAuthStore } from '@/stores/auth'
@@ -13,13 +12,12 @@ import type { Customer } from '@/types'
 
 const route = useRoute()
 const auth = useAuthStore()
-const toast = useToast()
-const { confirm } = useConfirm()
 const customer = ref<Customer | null>(null)
 const error = ref('')
+const { setActive } = useActivation('/api/v1/customers', customer, 'customer')
 
 // Each section fills in when its module is built.
-const upcoming = ['Purchase history', 'Measurement history', 'Groups']
+const upcoming = ['Purchase history', 'Measurement history']
 
 async function load(): Promise<void> {
   if (!route.params.id) return
@@ -30,30 +28,6 @@ async function load(): Promise<void> {
     customer.value = data.data
   } catch (thrown) {
     error.value = parseError(thrown).message
-  }
-}
-
-async function setActive(active: boolean): Promise<void> {
-  const target = customer.value
-  if (!target) return
-  const ok = await confirm({
-    title: active ? 'Reactivate customer' : 'Deactivate customer',
-    message: active
-      ? `${target.name} will be available for use again.`
-      : `${target.name} will be marked inactive. Their record and history are kept.`,
-    confirmLabel: active ? 'Reactivate' : 'Deactivate',
-    danger: !active,
-  })
-  if (!ok) return
-  try {
-    const url = `/api/v1/customers/${target.id}`
-    const { data } = active
-      ? await api.post<{ data: Customer }>(`${url}/reactivate`)
-      : await api.delete<{ data: Customer }>(url)
-    customer.value = data.data
-    toast.success(active ? 'Customer reactivated.' : 'Customer deactivated.')
-  } catch (thrown) {
-    toast.error(parseError(thrown).message)
   }
 }
 
@@ -120,7 +94,19 @@ watch(() => route.params.id, load, { immediate: true })
       </div>
     </dl>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <section v-if="customer.groups" class="card">
+      <h3 class="font-semibold text-slate-900">Groups</h3>
+      <ul v-if="customer.groups.length" class="mt-2 flex flex-wrap gap-3">
+        <li v-for="group in customer.groups" :key="group.id">
+          <RouterLink class="link" :to="`/groups/${group.id}`"
+            >{{ group.name }} ({{ group.code }})</RouterLink
+          >
+        </li>
+      </ul>
+      <p v-else class="mt-2 text-sm text-slate-500">Not in any group.</p>
+    </section>
+
+    <div class="grid gap-4 md:grid-cols-2">
       <section v-for="title in upcoming" :key="title" class="card">
         <h3 class="font-semibold text-slate-900">{{ title }}</h3>
         <p class="mt-2 text-sm text-slate-500">Not available yet.</p>

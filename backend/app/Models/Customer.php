@@ -2,33 +2,36 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Deactivatable;
 use App\Models\Concerns\HasListQuery;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\TracksEditor;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
-    use HasFactory, HasListQuery, TracksEditor;
+    use Deactivatable, HasFactory, HasListQuery, HasPublicId, TracksEditor;
 
     protected $fillable = ['name', 'mobile_number', 'alternate_mobile_number', 'address', 'notes'];
 
-    protected $attributes = ['is_active' => true];
-
-    protected function casts(): array
+    public static function publicIdColumn(): string
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return 'customer_id';
     }
 
-    protected static function booted(): void
+    public static function publicIdPrefix(): string
     {
-        // Built from the row id, so two admins saving at once cannot get the same one.
-        static::created(function (Customer $customer): void {
-            $customer->customer_id = sprintf('CUS-%06d', $customer->id);
-            $customer->saveQuietly();
-        });
+        return 'CUS';
+    }
+
+    /** @return BelongsToMany<Group, $this> */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class, 'customer_group')->withTimestamps();
     }
 
     public static function searchable(): array

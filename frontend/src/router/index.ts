@@ -51,6 +51,30 @@ const router = createRouter({
           meta: { permission: 'customers.update' },
         },
         {
+          path: 'groups',
+          name: 'groups',
+          component: () => import('@/views/groups/GroupListView.vue'),
+          meta: { permission: 'groups.view' },
+        },
+        {
+          path: 'groups/new',
+          name: 'group-create',
+          component: () => import('@/views/groups/GroupFormView.vue'),
+          meta: { permission: 'groups.create' },
+        },
+        {
+          path: 'groups/:id(\\d+)',
+          name: 'group-detail',
+          component: () => import('@/views/groups/GroupDetailView.vue'),
+          meta: { permission: 'groups.view' },
+        },
+        {
+          path: 'groups/:id(\\d+)/edit',
+          name: 'group-edit',
+          component: () => import('@/views/groups/GroupFormView.vue'),
+          meta: { permission: 'groups.update' },
+        },
+        {
           path: 'admins',
           name: 'admins',
           component: () => import('@/views/AdminsView.vue'),
@@ -84,8 +108,9 @@ router.beforeEach(async (to) => {
   }
 
   // Roles without the dashboard start on the first page they can use.
-  if (to.name === 'home' && !auth.can('dashboard.view') && auth.can('customers.view')) {
-    return { name: 'customers' }
+  if (to.name === 'home' && !auth.can('dashboard.view')) {
+    const first = (['customers', 'groups'] as const).find((name) => auth.can(`${name}.view`))
+    if (first) return { name: first }
   }
 
   const denied =

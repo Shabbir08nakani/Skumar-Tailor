@@ -4,7 +4,7 @@
 
 - **Basis:** `PROJECT_REQUIREMENTS.md`
 - **Repository state:** Greenfield; no Laravel or Vue source exists.
-- **Implementation status:** Phases 0 to 3 completed; Phase 4 and later phases have not started.
+- **Implementation status:** Phases 0 to 4 completed; Phase 5 and later phases have not started.
 - **Authorization:** Implementation may proceed only one approved phase at a time.
 - **Change rule:** If an approved business requirement changes, stop and explain the architecture impact before implementation.
 
@@ -679,9 +679,11 @@ Manage organisation groups and customer membership.
 
 ## Completion Checklist
 
-- [ ] Group CRUD complete.
-- [ ] Membership tested.
-- [ ] Group customer view complete.
+- [x] Group CRUD complete.
+- [x] Membership tested.
+- [x] Group customer view complete.
+
+Deleting a group deactivates it and keeps its members. Purchase history is added after Phase 6.
 
 ---
 
@@ -798,10 +800,10 @@ Implement customer/group purchase history and payment status tracking.
 - Jodi quantity.
 - Total, paid, remaining amounts.
 - Record advance, partial and final payments (entry only, no payment processing).
-- Order statuses: pending, ready for pickup, picked up, cancelled.
+- Order statuses: received, completed, delivered, cancelled.
 - Cancellation by client or shop, with reason.
 - On cancelling a paid order, ask whether the money was returned; if yes, record a refund entry.
-- Pickup recording, with a warning if a balance is due.
+- Mark an order as delivered, with a warning if a balance is due.
 - Order search, filters and sorting.
 - Status and notes.
 - Order detail/edit.
@@ -814,7 +816,7 @@ Implement customer/group purchase history and payment status tracking.
 - Implement payment-status domain logic after rules are approved.
 - Attach measurement snapshot; store field code, label, value, unit and data type.
 - Prevent snapshot changes, and never read history from live field definitions.
-- Implement status transitions, pickup and cancellation.
+- Implement status transitions, delivery and cancellation.
 - Add payment entries and voiding; calculate paid, remaining and payment status.
 - Prevent inventory side effects.
 - Implement customer/group history queries.
@@ -836,7 +838,7 @@ Implement customer/group purchase history and payment status tracking.
 - Order header jodi/amount fields remain unless the confirmed item model supersedes or supplements them.
 - `payments`.
 - `order_measurement_snapshots` and `order_measurement_values` (moved from Phase 5).
-- Expected pickup date, pickup and cancellation fields on orders.
+- Expected delivery date, delivery and cancellation fields on orders.
 - Customer and optional group foreign keys.
 - Order measurement snapshot relationships.
 - Decimal and integer precision rules.
@@ -850,8 +852,8 @@ Implement customer/group purchase history and payment status tracking.
 - `PATCH /api/v1/orders/{order}`
 - `POST /api/v1/orders/{order}/payments`
 - `POST /api/v1/orders/{order}/payments/{payment}/void`
-- `POST /api/v1/orders/{order}/ready`
-- `POST /api/v1/orders/{order}/pickup`
+- `POST /api/v1/orders/{order}/complete`
+- `POST /api/v1/orders/{order}/deliver`
 - `POST /api/v1/orders/{order}/cancel` (orders are cancelled, never deleted)
 - `GET /api/v1/customers/{customer}/orders`
 - `GET /api/v1/groups/{group}/orders`
@@ -877,7 +879,7 @@ Implement customer/group purchase history and payment status tracking.
 - Order and unique number generation.
 - Customer/group history.
 - Advance and partial payments; overpayment rejected; voided entries excluded.
-- Cancellation and pickup.
+- Cancellation and delivery.
 - Cancellation with money returned and with money kept; refund cannot exceed the amount paid.
 - Editing a current measurement, or a field definition, leaves order snapshots unchanged.
 - Snapshot use.
@@ -902,7 +904,7 @@ Implement customer/group purchase history and payment status tracking.
 
 - [ ] Order CRUD complete.
 - [ ] Payment/status rules tested.
-- [ ] Pickup and cancellation work.
+- [ ] Delivery and cancellation work.
 - [ ] Snapshot behavior tested.
 - [ ] Customer/group histories complete.
 - [ ] No inventory side effects.
@@ -1134,6 +1136,22 @@ Validate the complete system and remove cross-module defects.
 - [ ] UI flows consistent.
 - [ ] Known issues reported.
 - [ ] Future features excluded.
+
+## To do after all phases
+
+Start only after Phase 8, with separate approval.
+
+### Order progress tracking
+
+- [ ] Confirm the real stages with the shop.
+- [ ] Track each order through: received -> cutting -> stitching -> completed -> delivered.
+- [ ] Decide whether to add a trial fitting and alterations step between stitching and completed. Many tailors have one.
+- [ ] Decide whether finishing and ironing needs its own step.
+- [ ] Record who moved each stage and when.
+- [ ] Decide whether progress is per order or per garment, for orders with several jodi.
+- [ ] Show progress on the order, and filter the order list by stage.
+
+Phase 6 already uses `received`, `completed`, `delivered` and `cancelled`, so the new stages fit between them without changing existing orders.
 
 ## 7. API Response Standards
 

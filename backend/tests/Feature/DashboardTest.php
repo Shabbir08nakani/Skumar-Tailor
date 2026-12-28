@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\Group;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Database\Schema\Blueprint;
@@ -57,7 +58,7 @@ class DashboardTest extends TestCase
             ->getJson('/api/v1/dashboard/summary')
             ->assertOk()
             ->assertJsonPath('data.customers.value', 0)
-            ->assertJsonPath('data.groups.available', false)
+            ->assertJsonPath('data.groups.value', 0)
             ->assertJsonPath('data.orders.available', false)
             ->assertJsonPath('data.available_stock.available', false);
 
@@ -70,17 +71,13 @@ class DashboardTest extends TestCase
 
     public function test_summary_uses_real_customer_group_order_and_jodi_rows(): void
     {
-        Schema::create('groups', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-        });
         Schema::create('orders', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('jodi_quantity');
         });
 
         Customer::factory()->count(2)->create();
-        DB::table('groups')->insert([['name' => 'Group One']]);
+        Group::factory()->create();
         DB::table('orders')->insert([
             ['jodi_quantity' => 3],
             ['jodi_quantity' => 2],

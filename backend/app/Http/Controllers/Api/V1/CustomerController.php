@@ -24,7 +24,8 @@ class CustomerController extends Controller
 
         return CustomerResource::collection(
             Customer::query()
-                ->when($request->validated('status'), fn ($query, $status) => $query->where('is_active', $status === 'active'))
+                ->status($request->validated('status'))
+                ->when($request->user()->can('groups.view'), fn ($query) => $query->with('groups'))
                 ->listed($request)
         );
     }
@@ -39,9 +40,13 @@ class CustomerController extends Controller
         return response()->json(['data' => $customer ? new CustomerResource($customer) : null]);
     }
 
-    public function show(Customer $customer): CustomerResource
+    public function show(Request $request, Customer $customer): CustomerResource
     {
         Gate::authorize('view', $customer);
+
+        if ($request->user()->can('groups.view')) {
+            $customer->load('groups');
+        }
 
         return new CustomerResource($customer);
     }
@@ -61,13 +66,13 @@ class CustomerController extends Controller
     {
         Gate::authorize('delete', $customer);
 
-        return new CustomerResource($this->customers->setActive($customer, false, $request->user()));
+        return new CustomerResource($customer->setActive(false, $request->user()));
     }
 
     public function reactivate(Request $request, Customer $customer): CustomerResource
     {
         Gate::authorize('delete', $customer);
 
-        return new CustomerResource($this->customers->setActive($customer, true, $request->user()));
+        return new CustomerResource($customer->setActive(true, $request->user()));
     }
 }

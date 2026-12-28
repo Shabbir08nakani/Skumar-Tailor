@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\GroupCustomerController;
 use App\Http\Controllers\Api\V1\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/customers/lookup', [CustomerController::class, 'lookup']);
         Route::apiResource('customers', CustomerController::class);
         Route::post('/customers/{customer}/reactivate', [CustomerController::class, 'reactivate']);
+
+        Route::apiResource('groups', GroupController::class);
+        Route::post('/groups/{group}/reactivate', [GroupController::class, 'reactivate']);
+        Route::apiResource('groups.customers', GroupCustomerController::class)->only(['index', 'store', 'destroy']);
 
         Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update']);
 

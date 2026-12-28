@@ -16,6 +16,12 @@ final class Permissions
         'customers.create',
         'customers.update',
         'customers.delete',
+        'groups.view',
+        'groups.create',
+        'groups.update',
+        'groups.delete',
+        'groups.attach',
+        'groups.detach',
     ];
 
     /** Held by Super Admin only, so staff can never raise their own access. */
@@ -32,5 +38,8 @@ final class Permissions
         'customers.view',
         'customers.create',
         'customers.update',
+        'groups.view',
+        'groups.attach',
+        'groups.detach',
     ];
 }

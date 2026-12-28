@@ -22,7 +22,7 @@ trait HasListQuery
 
         $query->where(function (Builder $query) use ($like): void {
             foreach (static::searchable() as $column) {
-                $query->orWhere($column, 'like', $like);
+                $query->orWhere($query->qualifyColumn($column), 'like', $like);
             }
         });
     }
