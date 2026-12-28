@@ -125,4 +125,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /* Comma-separated addresses of HTTPS proxies in front of the app. Empty trusts none. */
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
 ];

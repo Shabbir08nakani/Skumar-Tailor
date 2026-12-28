@@ -51,7 +51,20 @@ async function load(): Promise<void> {
 
 function open(field: MeasurementField | null): void {
   editing.value = field
-  reset(field ? { ...field, unit: field.unit ?? '' } : {})
+  // Only what the form edits: the server refuses a change to the code.
+  reset(
+    field
+      ? {
+          category: field.category,
+          label: field.label,
+          data_type: field.data_type,
+          unit: field.unit ?? '',
+          is_required: field.is_required,
+          is_active: field.is_active,
+          sort_order: field.sort_order,
+        }
+      : {},
+  )
   showForm.value = true
 }
 

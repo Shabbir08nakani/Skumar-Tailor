@@ -28,13 +28,13 @@ Route::prefix('v1')->group(function () {
     ]));
 
     Route::post('/auth/login', [AuthController::class, 'login'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:login');
     Route::post('/auth/logout', [AuthController::class, 'logout'])
         ->middleware('auth:sanctum');
     Route::post('/auth/confirm-password', PasswordConfirmationController::class)
         ->middleware(['auth:sanctum', 'active', 'throttle:5,1']);
     Route::patch('/auth/profile', ProfileController::class)
-        ->middleware(['auth:sanctum', 'active', 'throttle:mutations']);
+        ->middleware(['auth:sanctum', 'active', 'throttle:mutations', 'throttle:password-check']);
     Route::post('/auth/password', PasswordController::class)
         ->middleware(['auth:sanctum', 'active', 'throttle:5,1']);
     Route::get('/auth/me', [AuthController::class, 'me'])

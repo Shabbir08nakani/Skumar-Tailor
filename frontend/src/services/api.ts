@@ -12,3 +12,10 @@ export const api = axios.create({
 export async function initializeCsrf(): Promise<void> {
   await api.get('/sanctum/csrf-cookie')
 }
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Set once a request has been sent again with a new token. */
+    retried?: boolean
+  }
+}

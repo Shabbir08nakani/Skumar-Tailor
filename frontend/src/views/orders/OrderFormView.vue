@@ -10,6 +10,7 @@ import { useForm } from '@/composables/useForm'
 import { useToast } from '@/composables/useToast'
 import { api } from '@/services/api'
 import { parseError } from '@/services/errors'
+import { useAuthStore } from '@/stores/auth'
 import type { Customer, Measurement, MeasurementField, Order, Paginated } from '@/types'
 import { today } from '@/utils/format'
 
@@ -43,15 +44,37 @@ const { values, errors, message, submitting, reset, submit } = useForm(() => ({
   advance: { amount: '', method: 'cash' },
 }))
 
-async function selectCustomer(customerId: number): Promise<void> {
+const auth = useAuthStore()
+const canMeasure = computed(() => auth.can('measurements.view'))
+
+async function fetchCustomer(customerId: number): Promise<void> {
   const [profile, records] = await Promise.all([
     api.get<{ data: Customer }>(`/api/v1/customers/${customerId}`),
-    api.get<Paginated<Measurement>>(`/api/v1/customers/${customerId}/measurements`, {
-      params: { sort: 'measured_on', direction: 'desc', per_page: 100, with_values: 1 },
-    }),
+    canMeasure.value
+      ? api.get<Paginated<Measurement>>(`/api/v1/customers/${customerId}/measurements`, {
+          params: { sort: 'measured_on', direction: 'desc', per_page: 100, with_values: 1 },
+        })
+      : null,
   ])
   customer.value = profile.data.data
-  measurements.value = records.data.data
+  measurements.value = records?.data.data ?? []
+}
+
+async function selectCustomer(customerId: number): Promise<void> {
+  loadError.value = ''
+  try {
+    await fetchCustomer(customerId)
+  } catch (thrown) {
+    loadError.value = parseError(thrown).message
+  }
+}
+
+/** The group and measurements belong to the customer being replaced. */
+function changeCustomer(): void {
+  customer.value = null
+  measurements.value = []
+  values.group_id = ''
+  for (const item of values.items) item.measurement_record_id = ''
 }
 
 async function load(): Promise<void> {
@@ -60,8 +83,10 @@ async function load(): Promise<void> {
   order.value = null
   loadError.value = ''
   try {
-    const { data } = await api.get<{ data: MeasurementField[] }>('/api/v1/measurement-fields')
-    fields.value = data.data
+    if (canMeasure.value) {
+      const { data } = await api.get<{ data: MeasurementField[] }>('/api/v1/measurement-fields')
+      fields.value = data.data
+    }
     if (id.value) {
       const response = await api.get<{ data: Order }>(`/api/v1/orders/${id.value}`)
       const existing = response.data.data
@@ -81,9 +106,9 @@ async function load(): Promise<void> {
           refresh_measurement: false,
         })),
       })
-      await selectCustomer(existing.customer!.id)
+      await fetchCustomer(existing.customer!.id)
     } else if (route.query.customer) {
-      await selectCustomer(Number(route.query.customer))
+      await fetchCustomer(Number(route.query.customer))
     }
   } catch (thrown) {
     loadError.value = parseError(thrown).message
@@ -130,11 +155,15 @@ watch(() => route.fullPath, load, { immediate: true })
     :title="id ? `Edit ${order?.order_number ?? 'order'}` : 'New order'"
     :subtitle="customer ? `${customer.name} · ${customer.mobile_number}` : undefined"
   >
-    <button v-if="!id && customer" type="button" class="btn-secondary" @click="customer = null">
+    <button v-if="!id && customer" type="button" class="btn-secondary" @click="changeCustomer">
       Change customer
     </button>
   </PageHeader>
   <ErrorMessage :message="loadError" />
+  <p v-if="!canMeasure" class="notice">
+    Your role cannot see measurements, so garments that need one cannot be ordered. Ask a Super
+    Admin.
+  </p>
 
   <div v-if="!id && !customer" class="card">
     <CustomerPicker

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 
 declare module 'vue-router' {
@@ -201,8 +202,14 @@ router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · Skumar Tailors` : 'Skumar Tailors'
 })
 
-router.onError(() => {
+router.onError((error) => {
   navigating.value = false
+  // After an update, an open tab asks for page files that no longer exist.
+  if (/dynamically imported module|module script failed/i.test(String(error))) {
+    useToast().warning('The app was updated. Reload the page to continue.')
+  } else {
+    useToast().error('That page could not be opened.')
+  }
 })
 
 router.beforeEach(async (to) => {

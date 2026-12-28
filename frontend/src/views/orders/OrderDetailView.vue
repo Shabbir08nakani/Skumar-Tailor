@@ -87,6 +87,9 @@ async function move(action: 'complete' | 'deliver'): Promise<void> {
     const { data } = await api.post<{ data: Order }>(`/api/v1/orders/${target.id}/${action}`)
     order.value = data.data
     toast.success(`Order ${readable(data.data.status).toLowerCase()}.`)
+    if (action === 'deliver' && due) {
+      toast.warning(`Delivered with ${formatMoney(data.data.balance)} still to collect.`)
+    }
   } catch (thrown) {
     toast.error(parseError(thrown).message)
   }

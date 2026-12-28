@@ -824,6 +824,8 @@ Items marked **Confirmed** come from the project owner. Items marked **Proposed*
 - **Confirmed:** every admin can change their own password, which signs out their other sessions.
 - **Confirmed:** a forgotten password is reset with `php artisan admin:reset-password {email}` on the server. It is audited. This is the separate approval that section 5.2 asks for; there is still no web reset.
 - **Confirmed:** groups can be chosen while registering a customer and changed from the profile.
+- **Proposed:** a role that creates or edits orders must also view orders, customers and measurements.
+- **Confirmed:** sign-ins, refused sign-ins, sign-outs, wrong passwords, deactivations, cloth changes and admin, role and settings changes are kept in the audit log.
 - **Confirmed:** every admin has a profile with name, email and phone, and Super Admin can open each user's profile from the admin list.
 
 ### Invoices (confirmed 2026-12-28)

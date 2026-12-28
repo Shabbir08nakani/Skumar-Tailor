@@ -31,7 +31,7 @@ class PasswordTest extends TestCase
 
         $this->assertTrue(Hash::check(self::NEW, $admin->fresh()->password));
         $this->getJson('/api/v1/auth/me')->assertOk();
-        $this->assertNull(AuditLog::sole()->details);
+        $this->assertNull(AuditLog::where('action', 'admin.password_changed')->sole()->details);
     }
 
     public function test_a_forgotten_password_is_reset_from_the_server(): void

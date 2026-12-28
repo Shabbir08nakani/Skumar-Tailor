@@ -49,6 +49,12 @@ class PaymentService
 
             // Voiding money received must not leave more returned than was taken.
             abort_if(Money::paise($order->paid_amount) < 0, 409, 'Void the return entry first.');
+            // Nor may voiding a return leave more paid than the order costs.
+            abort_if(
+                $payment->type === Payment::REFUND && Money::paise($order->paid_amount) > Money::paise($order->total_amount),
+                409,
+                'Void a later payment first.',
+            );
         });
     }
 

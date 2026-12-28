@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Concerns\RespondsWithOrder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderClothRequest;
 use App\Http\Resources\OrderResource;
+use App\Models\AuditLog;
 use App\Models\InventoryItem;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -24,6 +25,7 @@ class OrderClothController extends Controller
         abort_if($item->cloths()->where('inventory_item_id', $data['inventory_item_id'])->exists(), 409, 'That cloth is already on this item.');
 
         $item->cloths()->create($data);
+        AuditLog::record('order.cloth_added', $order->id, ['item_id' => $item->id, ...$data]);
 
         return $this->orderResponse($order);
     }
@@ -32,6 +34,7 @@ class OrderClothController extends Controller
     {
         Gate::authorize('update', $order);
         $cloth->delete();
+        AuditLog::record('order.cloth_removed', $order->id, $cloth->only(['order_item_id', 'inventory_item_id', 'quantity']));
 
         return $this->orderResponse($order);
     }

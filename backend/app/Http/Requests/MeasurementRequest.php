@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\MeasurementRecord;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -26,7 +27,11 @@ class MeasurementRequest extends FormRequest
             'title' => ['nullable', 'string', 'max:80'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'values' => ['present', 'array', 'max:200'],
-            'values.*' => ['nullable', 'max:255'],
+            'values.*' => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
+                if ((! is_string($value) && ! is_int($value) && ! is_float($value)) || mb_strlen((string) $value) > 255) {
+                    $fail('Enter a number or up to 255 characters.');
+                }
+            }],
             'confirm_used' => ['sometimes', 'boolean'],
         ];
     }

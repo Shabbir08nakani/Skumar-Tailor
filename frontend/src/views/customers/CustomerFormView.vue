@@ -91,7 +91,7 @@ async function joinGroups(customerId: number): Promise<void> {
     try {
       await api.post(`/api/v1/groups/${group.id}/customers`, { customer_id: customerId })
     } catch (thrown) {
-      toast.error(`Not added to ${group.name}: ${parseError(thrown).message}`)
+      toast.warning(`Not added to ${group.name}: ${parseError(thrown).message}`)
     }
   }
 }

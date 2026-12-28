@@ -2,8 +2,10 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /** Records are deactivated, never deleted, so their history stays. */
 trait Deactivatable
@@ -21,6 +23,7 @@ trait Deactivatable
             'deactivated_at' => $active ? null : now(),
             'deactivated_by' => $active ? null : $by->id,
         ])->save();
+        AuditLog::record(Str::snake(class_basename($this)).($active ? '.reactivated' : '.deactivated'), $this->getKey());
 
         return $this;
     }

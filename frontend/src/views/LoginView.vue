@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import ThemePicker from '@/components/ui/ThemePicker.vue'
+import { parseError } from '@/services/errors'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -20,8 +21,12 @@ async function submit(): Promise<void> {
     await auth.login(email.value, password.value)
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     await router.push(redirect)
-  } catch {
-    error.value = 'Login failed. Check your email, password, and account status.'
+  } catch (thrown) {
+    const failure = parseError(thrown)
+    error.value =
+      failure.status === 429
+        ? 'Too many sign-in attempts. Wait a minute and try again.'
+        : (failure.fields.email ?? failure.message)
   } finally {
     loading.value = false
   }
@@ -69,7 +74,11 @@ async function submit(): Promise<void> {
           autocomplete="current-password"
         />
 
-        <p v-if="error" class="mt-4 rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
+        <p
+          v-if="error"
+          role="alert"
+          class="mt-4 rounded-control bg-danger-soft px-3 py-2 text-sm text-danger"
+        >
           {{ error }}
         </p>
 

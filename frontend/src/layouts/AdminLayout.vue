@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+import { parseError } from '@/services/errors'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
@@ -7,6 +9,7 @@ import ThemePicker from '@/components/ui/ThemePicker.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const open = ref(false)
@@ -76,7 +79,13 @@ watch(
 )
 
 async function logout(): Promise<void> {
-  await auth.logout()
+  try {
+    await auth.logout()
+  } catch (thrown) {
+    // An ended session has already gone to the sign-in page.
+    if (auth.isAuthenticated) toast.error(parseError(thrown).message)
+    return
+  }
   await router.push({ name: 'login' })
 }
 </script>

@@ -41,7 +41,7 @@ docker compose exec app php artisan admin:reset-password someone@example.com
 
 ```bash
 ./docker/backup.sh                                   # writes backups/skumar-tailor-DATE.sql.gz
-./docker/restore.sh backups/skumar-tailor-DATE.sql.gz  # replaces the current data, after asking
+./docker/restore.sh backups/skumar-tailor-DATE.sql.gz  # replaces all current data, after asking and saving a copy
 ```
 
 Backups are not automatic. Run one daily (for example from `cron`) and copy it to another drive.
@@ -62,7 +62,9 @@ This is plain HTTP, so passwords travel unencrypted. Use it only on a network yo
 ## On the internet
 
 Put an HTTPS proxy in front of port 8080, set `APP_URL` and `APP_DOMAINS` to the real domain,
-and set `SESSION_SECURE_COOKIE=true`. **This has not been tried on a real server.**
+and set `SESSION_SECURE_COOKIE=true`.
+Also set `TRUSTED_PROXIES` to the address the proxy's requests arrive from (`docker compose logs web` shows it),
+so the audit log and sign-in limits see each visitor. Set it only while `APP_BIND` is `127.0.0.1`. **This has not been tried on a real server.**
 
 ## Problems
 

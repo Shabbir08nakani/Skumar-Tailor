@@ -89,8 +89,15 @@ class AdminController extends Controller
             }
         }
 
-        if (isset($validated['password'])) {
+        if (empty($validated['password'])) {
+            unset($validated['password']);
+        } else {
             $validated['password'] = Hash::make($validated['password']);
+        }
+
+        // Change the signed-in object itself, or the session keeps the old password and ends.
+        if ($admin->is($request->user())) {
+            $admin = $request->user();
         }
 
         $admin->fill($validated);

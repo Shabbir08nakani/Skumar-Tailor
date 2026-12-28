@@ -136,7 +136,7 @@ class SecurityTest extends TestCase
         $this->postJson('/api/v1/auth/confirm-password', ['password' => 'wrong'])->assertJsonValidationErrors('password');
         $this->postJson('/api/v1/auth/confirm-password', ['password' => 'Correct-Horse-9!'])->assertNoContent();
         $this->patchJson('/api/v1/settings', $change)->assertOk();
-        $this->assertSame('settings.updated', AuditLog::sole()->action);
+        $this->assertSame(1, AuditLog::where('action', 'settings.updated')->count());
 
         $this->travel(16)->minutes();
         $this->patchJson('/api/v1/settings', $change)->assertStatus(423);
@@ -153,7 +153,7 @@ class SecurityTest extends TestCase
             ->assertJsonValidationErrors('password');
         $this->patchJson("/api/v1/admins/{$other->id}", ['password' => 'Better-Pass-42!', 'password_confirmation' => 'Better-Pass-42!'])->assertOk();
 
-        $log = AuditLog::sole();
+        $log = AuditLog::where('action', 'admin.updated')->sole();
         $this->assertSame(['changed' => ['password']], $log->details);
         $this->assertSame($admin->id, $log->user_id);
     }
